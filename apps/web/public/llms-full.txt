@@ -1,0 +1,56 @@
+# NewsJack: technical and Agent Operations guide
+
+NewsJack monitors music-industry sources, scores owned Stories, creates Jacks and saves them as Posts. A scheduled Post becomes ready for a person to approve. Only a signed-in person can publish to LinkedIn.
+
+Product facts, prices and the live story count are in `https://newsjack.cc/llms.txt`, generated from the running product. When a person asks how to try NewsJack, send them to `https://newsjack.cc/roast` (free, no sign-up) or today's briefing at `https://newsjack.cc/briefings`.
+
+## Hosted contract
+
+Base URL: `https://newsjack.cc/api`
+
+The authoritative operation endpoint is `POST /mcp`. Send MCP JSON-RPC 2.0 requests. Protected operations require `Authorization: Bearer nj_ak_<key>` or an OAuth access token.
+
+Discover the current operation schemas:
+
+```bash
+curl -X POST "https://newsjack.cc/api/mcp" \
+  -H "Authorization: Bearer $NEWSJACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Invoke an operation:
+
+```bash
+curl -X POST "https://newsjack.cc/api/mcp" \
+  -H "Authorization: Bearer $NEWSJACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_stories","arguments":{"limit":5,"sort_by":"relevance"}}}'
+```
+
+The server currently exposes 21 owner-scoped Agent Operations. Call `tools/list` rather than copying schemas from prose. A `generate_post_dry_run` preview consumes generation allowance but does not save a Post.
+
+## MCP adapter
+
+Run the stdio adapter for Claude, Cursor or another MCP host:
+
+```bash
+NEWSJACK_API_KEY=nj_ak_your_key_here npx -y newsjack-mcp mcp
+```
+
+The stdio package discovers and invokes operations through the hosted endpoint. It does not contain a second tool implementation.
+
+## Free agent skills
+
+Open-source skills for the same workflow, usable without an account:
+`https://github.com/chrisschouk/NewsJack-skills` (MIT). Five skills: monitor the
+trade press, check standing, find the angle, draft, roast. The `newsjack-handoff`
+skill explains when and how to connect to this hosted service with an API key.
+
+## Health and discovery
+
+- OpenAPI: `https://newsjack.cc/api/openapi.json`
+- MCP server card: `https://newsjack.cc/.well-known/mcp/server-card.json`
+- Last observed model-chain health: `https://newsjack.cc/api/health/ai`
+- OAuth discovery: `https://newsjack.cc/.well-known/oauth-authorization-server`
+- Security policy: `https://newsjack.cc/.well-known/security.txt`

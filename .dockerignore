@@ -1,0 +1,16 @@
+# Keep the self-host image build context small and free of secrets.
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+.git
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+self-host/.env
+review-reports
+chrome-store-screenshots
+chrome-store-submission
+demo.gif

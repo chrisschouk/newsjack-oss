@@ -1,0 +1,66 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "STRIPE_PRICE_CREATOR",
+    "STRIPE_PRICE_PRO",
+    "STRIPE_PRICE_AGENCY",
+    "STRIPE_PRICE_CREATOR_ANNUAL",
+    "STRIPE_PRICE_PRO_ANNUAL",
+    "STRIPE_NEWSJACK_LOGO_FILE",
+    "STRIPE_NEWSJACK_ICON_FILE",
+    "BILLING_SERVICE_WRITES",
+    "CRON_SECRET",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_MODEL",
+    "OPENROUTER_FALLBACK_MODELS",
+    "OPENROUTER_SCORING_MODEL",
+    "WEBMCP_ORIGIN_TRIAL_TOKEN",
+    "SENTRY_DSN",
+    "NEXT_PUBLIC_SENTRY_DSN",
+    "SENTRY_ORG",
+    "SENTRY_PROJECT",
+    "SENTRY_AUTH_TOKEN",
+    "ANTHROPIC_API_KEY",
+    "SOCIAL_TOKEN_KEY",
+    "LINKEDIN_CLIENT_ID",
+    "LINKEDIN_CLIENT_SECRET",
+    "NOTION_CLIENT_ID",
+    "NOTION_CLIENT_SECRET",
+    "NOTION_REDIRECT_URI",
+    "RESEND_API_KEY",
+    "EMAIL_UNSUBSCRIBE_SECRET",
+    "NEXT_PUBLIC_APP_URL",
+    "NEXT_PUBLIC_POSTHOG_KEY",
+    "NEXT_PUBLIC_POSTHOG_HOST",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID",
+    "NEXT_PUBLIC_META_PIXEL_ID"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "clean": {
+      "cache": false
+    },
+    "test": {
+      "outputs": []
+    }
+  }
+}

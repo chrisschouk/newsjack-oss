@@ -1,0 +1,131 @@
+@import '@totalaudiopromo/ui/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design system lives in @totalaudiopromo/ui:
+ *  - tokens.css      → brand/gradient/surface CSS variables (themed via data-theme)
+ *  - tailwind-preset → brand colours, glow shadows, animations and the house
+ *    component classes (.glass-card, .btn-gradient, .gradient-text, .nav-link,
+ *    .glow-orb, .glow-blob, .btn-shimmer, .bg-mesh, .bg-grid-pattern, ...)
+ * Only app-specific globals belong below.
+ */
+
+body {
+  font-family:
+    var(--font-inter),
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  background-color: #060709;
+  background-image: radial-gradient(
+    1200px circle at 50% 0%,
+    rgba(239, 68, 68, 0.08),
+    transparent 45%
+  );
+  background-attachment: fixed;
+  color: #f1f5f9;
+  @apply antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family:
+    var(--font-space-grotesk),
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+code,
+pre,
+.font-mono,
+.metric,
+.data-metric {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: rgba(239, 68, 68, 0.3);
+  color: #ffffff;
+}
+
+/*
+ * One keyboard focus ring for the whole app. Most controls set nothing, so a
+ * Tab through the dashboard drew the browser default, which on this background
+ * is a pale blue box that reads as a bug. Mouse focus is unaffected.
+ */
+:focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: 2px;
+}
+
+/*
+ * The shared glass-card lifts 3px on hover, which suits a marketing feature
+ * grid. Inside the dashboard the same surface holds filter bars, editors and
+ * buttons, and a card that jumps as the cursor crosses it to reach a control
+ * feels broken. The border highlight stays; the movement goes.
+ */
+.dashboard-main .glass-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/*
+ * Phones: the page at rest, and nothing the compositor has to redo on every
+ * scroll frame. Measured on the landing page at 390 wide on 5 Sep 2026
+ * (TOT-449): thirty backdrop blurs covering eight viewports, three 72px blur
+ * filters, two blobs morphing continuously, and a fixed body background. Each
+ * is fine on a laptop and each is a known stutter on iOS Safari. Sections
+ * also faded in only once seen, so a fast scroll landed on blank space.
+ * Desktop keeps all of it; the dashboard on a phone gets the same relief.
+ */
+@media (max-width: 767px) {
+  body {
+    background-attachment: scroll;
+  }
+  .animate-slide-in,
+  .stagger-grid > * {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .glass-card,
+  nav.sticky,
+  footer,
+  [class*='backdrop-blur'] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-card {
+    background-image: linear-gradient(180deg, rgb(18 23 35 / 0.96) 0%, rgb(10 13 20 / 0.98) 100%);
+  }
+  nav.sticky {
+    background-color: rgb(2 6 23 / 0.96);
+  }
+  .glow-blob,
+  .glow-orb {
+    animation: none !important;
+    filter: blur(40px);
+  }
+}
+
+/* A visitor who has already made a consent choice: hide the server-rendered
+   banner before first paint (lib/consent-cookie.ts). */
+html[data-consent='set'] [data-consent-banner] {
+  display: none;
+}

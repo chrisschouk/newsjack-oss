@@ -1,0 +1,177 @@
+# Self-hosted NewsJack. Start with:  docker compose up -d --build
+# Setup and settings: self-host/README.md. Secrets live in self-host/.env,
+# written by `node self-host/setup.mjs`.
+#
+# Services:
+#   db       Postgres, with the roles Supabase Auth and PostgREST expect
+#   auth     Supabase Auth: sign-in codes by email
+#   rest     PostgREST: the database API the app talks to
+#   migrate  one-shot: applies supabase/migrations and creates the owner account
+#   app      the NewsJack web app, the only service with a port on the host
+#   cron     runs the scan, briefing and scheduler jobs from apps/web/vercel.json
+
+name: newsjack
+
+x-app-env: &app-env
+  NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+  NEXT_PUBLIC_SUPABASE_URL: ${SITE_URL}
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+  SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+  CRON_SECRET: ${CRON_SECRET}
+  EMAIL_UNSUBSCRIBE_SECRET: ${EMAIL_UNSUBSCRIBE_SECRET}
+  SOCIAL_TOKEN_KEY: ${SOCIAL_TOKEN_KEY}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+  OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+  OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-}
+  RESEND_API_KEY: ${RESEND_API_KEY}
+  EMAIL_FROM: ${EMAIL_FROM}
+  CONTACT_EMAIL: ${OWNER_EMAIL}
+  BRIEFING_MIN_STORIES: ${BRIEFING_MIN_STORIES:-1}
+  ALERT_EMAIL: ${OWNER_EMAIL}
+  LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+  LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+  ENABLE_NEWSJACKING: 'true'
+  ENABLE_AUTO_PUBLISH: 'false'
+  ECONOMY_MODE: 'true'
+
+services:
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: 5432
+      PGPORT: 5432
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_EXP: 3600
+    volumes:
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    command: ['postgres', '-c', 'config_file=/etc/postgresql/postgresql.conf']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-h', 'localhost']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SITE_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      # Only the owner account (created by `migrate`) can sign in. Set
+      # DISABLE_SIGNUP=false in .env to let anyone with the address sign up.
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-true}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_MAILER_OTP_EXP: 3600
+      GOTRUE_EXTERNAL_PHONE_ENABLED: 'false'
+      # Sign-in codes go out by SMTP. The defaults send them through Resend's
+      # SMTP relay with the same RESEND_API_KEY the morning email uses.
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-smtp.resend.com}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-465}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-resend}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-${RESEND_API_KEY}}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-onboarding@resend.dev}
+      GOTRUE_SMTP_SENDER_NAME: NewsJack
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Your NewsJack sign-in code
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Your NewsJack sign-in code
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://app:3000/self-host/email/magic_link.html
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://app:3000/self-host/email/confirmation.html
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:9999/health']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+
+  migrate:
+    image: postgres:17-alpine
+    depends_on:
+      auth:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+    volumes:
+      - ../supabase/migrations:/migrations:ro
+      - ./migrate.sh:/migrate.sh:ro
+    entrypoint: ['sh', '/migrate.sh']
+    restart: 'no'
+
+  app:
+    build:
+      context: ..
+      dockerfile: self-host/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+    image: newsjack:self-host
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rest:
+        condition: service_started
+    environment:
+      <<: *app-env
+    ports:
+      - '${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  cron:
+    image: newsjack:self-host
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_URL: http://app:3000
+      CRON_SECRET: ${CRON_SECRET}
+      # The AI health probe calls every model rung every 30 minutes. That is
+      # useful on newsjack.cc and a cost you do not need at home.
+      CRON_SKIP: ${CRON_SKIP:-/api/health/ai}
+      CRON_RUN_ON_START: /api/engine/scan
+    command: ['node', 'self-host/cron.mjs']
+
+volumes:
+  db-data:
+  db-config:

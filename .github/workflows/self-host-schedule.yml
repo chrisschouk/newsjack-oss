@@ -1,0 +1,76 @@
+name: Self-hosted schedule
+
+# Runs NewsJack's scheduled jobs against your own deployment, for hosts that
+# cannot run them often enough themselves (Vercel's Hobby plan allows one cron
+# a day, and the news scan wants to run every quarter hour).
+#
+# Off unless you set it up. In your fork:
+#   1. Settings > Secrets and variables > Actions > Variables:
+#        NEWSJACK_URL   your deployment, e.g. https://news.example.org
+#   2. Same page, Secrets:
+#        CRON_SECRET    the same value as CRON_SECRET in your deployment
+#
+# GitHub runs scheduled workflows late at busy times, so the schedules avoid the
+# top of the hour, and the briefing is built and sent in one run so a late start
+# cannot send yesterday's. GitHub pauses schedules in a public repository after
+# 60 days without a commit; re-enable the workflow from the Actions tab if so.
+
+on:
+  schedule:
+    - cron: '4-59/15 * * * *' # news scan and post scheduler
+    - cron: '17 2,8,14,20 * * *' # community signal scoring
+    - cron: '9 3 * * *' # clean up old stories
+    - cron: '7 7 * * *' # build and send the morning briefing
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run now
+        type: choice
+        options: [scan, community, cleanup, briefing]
+        default: briefing
+
+concurrency:
+  group: self-host-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: vars.NEWSJACK_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE: ${{ vars.NEWSJACK_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SCHEDULE: ${{ github.event.schedule }}
+      MANUAL_JOB: ${{ inputs.job }}
+    steps:
+      - name: Call the job endpoints
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::The CRON_SECRET secret is not set."
+            exit 1
+          fi
+
+          call() {
+            echo "GET $1"
+            curl -sS --fail-with-body --max-time 300 \
+              -H "Authorization: Bearer $CRON_SECRET" "${BASE%/}$1"
+            echo
+          }
+
+          job="$MANUAL_JOB"
+          case "$SCHEDULE" in
+            '4-59/15 * * * *') job=scan ;;
+            '17 2,8,14,20 * * *') job=community ;;
+            '9 3 * * *') job=cleanup ;;
+            '7 7 * * *') job=briefing ;;
+          esac
+
+          case "$job" in
+            scan) call /api/engine/scan; call /api/cron/scheduler ;;
+            community) call /api/engine/community ;;
+            cleanup) call /api/engine/cleanup ;;
+            briefing) call /api/cron/briefings/refresh; call /api/cron/briefings/send ;;
+            *) echo "::error::Unknown job '$job'"; exit 1 ;;
+          esac

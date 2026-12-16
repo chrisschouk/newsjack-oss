@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "NewsJack",
+  "version": "1.2.1",
+  "description": "Create a Jack from the news page you are reading",
+  "author": "NewsJack",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": ["https://newsjack.cc/*"],
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://newsjack.cc/*"],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    },
+    "default_title": "NewsJack - Create a Jack"
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+J",
+        "mac": "Command+Shift+J"
+      },
+      "description": "Open NewsJack popup"
+    }
+  }
+}

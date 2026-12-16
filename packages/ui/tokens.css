@@ -1,0 +1,102 @@
+/**
+ * Total Audio Promo design tokens.
+ *
+ * Framework-agnostic layer: plain CSS variables, consumable from any stack.
+ * Colour channels are space-separated RGB triplets so Tailwind can apply
+ * alpha (`rgb(var(--brand-500) / <alpha-value>)`).
+ */
+
+:root {
+  /* Typography Stack */
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-space-grotesk: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-jetbrains-mono: 'JetBrains Mono', monospace;
+
+  /* Tool Accent Color: NewsJack Red #EF4444 paired with TAP Accent #00F59B */
+  --newsjack-red: 239 68 68;        /* #EF4444 */
+  --tap-accent: 0 245 155;          /* #00F59B */
+
+  /* Brand scale (NewsJack Red by default) */
+  --brand-50: 254 242 242;
+  --brand-100: 254 226 226;
+  --brand-200: 254 202 202;
+  --brand-300: 252 165 165;
+  --brand-400: 248 113 113;
+  --brand-500: 239 68 68;          /* #EF4444 */
+  --brand-600: 220 38 38;
+  --brand-700: 185 28 28;
+  --brand-800: 153 27 27;
+  --brand-900: 127 29 29;
+
+  /* CTA / text gradient stops (NewsJack Red → Rose) */
+  --brand-gradient-from: 239 68 68;     /* #EF4444 red-500 */
+  --brand-gradient-via: 244 63 94;      /* rose-500 */
+  --brand-gradient-to: 225 29 72;       /* rose-600 */
+  --brand-gradient-from-light: 248 113 113;
+  --brand-gradient-via-light: 251 113 133;
+  --brand-gradient-to-light: 244 114 182;
+
+  /* Dark surfaces (shared TAP Cyber-Clean Obsidian look) */
+  --surface-base: 6 7 9;            /* #060709 obsidian */
+  --surface-raised: 18 23 35;        /* rgba(18, 23, 35) */
+  --surface-overlay: 10 13 20;       /* rgba(10, 13, 20) */
+
+  /* Hairline borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --text-primary: 241 245 249;       /* slate-100 */
+  --text-secondary: 203 213 225;     /* slate-300 */
+  --text-muted: 148 163 184;         /* slate-400 */
+
+  --radius-card: 1rem;
+}
+
+[data-theme='newsjack'] {
+  --brand-500: 239 68 68;
+  --brand-600: 220 38 38;
+  --brand-gradient-from: 239 68 68;
+  --brand-gradient-to: 244 63 94;
+}
+
+[data-theme='spotcheck'] {
+  --brand-500: 6 182 212;
+  --brand-600: 8 145 178;
+  --brand-gradient-from: 6 182 212;
+  --brand-gradient-to: 59 130 246;
+}
+
+/* Standard TAP Family Banner */
+.tap-banner {
+  background-color: #060709;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-family: var(--font-inter), -apple-system, sans-serif;
+  color: rgba(255, 255, 255, 0.6);
+  width: 100%;
+  position: relative;
+  z-index: 51;
+}
+
+.tap-banner-content {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.tap-banner-badge {
+  background: rgba(239, 68, 68, 0.12);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 0.15rem 0.65rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
