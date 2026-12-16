@@ -1,0 +1,45 @@
+{
+  "name": "newsjack-root",
+  "version": "0.1.0",
+  "description": "Real-time music industry newsjacking. Monitor Stories, create Jacks and publish approved Posts.",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "clean": "turbo clean && rm -rf node_modules",
+    "setup": "pnpm check --all",
+    "migrations:check": "node scripts/check-migrations.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "eval:dials": "vitest run --config vitest.eval.config.ts",
+    "eval:relevance": "vitest run --config vitest.eval.config.ts apps/web/eval/relevance-dual-run.eval.ts",
+    "format": "prettier --write .",
+    "format:check": "node scripts/check-format.mjs",
+    "cli": "node packages/mcp/dist/bin.js",
+    "mcp": "node packages/mcp/dist/bin.js mcp",
+    "feeds:check": "node scripts/check-feeds.mjs"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.8",
+    "next": "^15.5.16",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chrisschouk/newsjack-oss"
+  },
+  "homepage": "https://newsjack.cc",
+  "author": "Chris Schofield",
+  "license": "MIT"
+}

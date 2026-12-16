@@ -1,0 +1,133 @@
+{
+  "clean": [
+    {
+      "id": "sharp-tweet",
+      "note": "Specific, opinionated, uneven rhythm, no tells",
+      "post": "Spotify cut its podcast team the week after bragging about podcast growth on the earnings call. If you make shows independently, the orphaned playlists nobody is curating now are the ones you pitch on Monday."
+    },
+    {
+      "id": "plain-report",
+      "note": "A straight heat-0 report, deliberately flat but not sloppy",
+      "post": "Spotify has cut around 200 roles from its podcast division. The company said the restructure focuses spending on video podcasts and licensed shows. Independent producers keep their distribution for now."
+    },
+    {
+      "id": "first-person-linkedin",
+      "note": "Conversational, varied sentence length, concrete detail",
+      "post": "I spent four years pitching shows to that Spotify team. They are gone as of this morning, about 200 of them, and the thing nobody is saying out loud is that the commissioning relationships went with them. Every indie producer who had a warm contact there is now cold. Rebuild it through the video side, because that is where the budget moved."
+    },
+    {
+      "id": "short-and-blunt",
+      "note": "Two sentences, too short for the rhythm check to be meaningful",
+      "post": "Spotify cut the podcast team. Ask what that says about the video pivot."
+    },
+    {
+      "id": "ordinary-we-not-yet",
+      "note": "Consecutive We sentences that are not a negation-assertion pair",
+      "post": "The deal is not closed yet. We're waiting on legal before anything goes public."
+    }
+  ],
+  "sloppy": [
+    {
+      "id": "banned-vocabulary",
+      "note": "The classic LLM vocabulary, straight off the banned list",
+      "post": "Spotify continues to delve into the podcast realm, seeking to leverage cutting-edge tools that empower creators and foster a robust ecosystem for transformative storytelling.",
+      "expectCategory": "banned-word"
+    },
+    {
+      "id": "negation-assertion",
+      "note": "The not X, it's Y construction the rules ban by name",
+      "post": "This is not a cost cut, this is a confession. Spotify spent years telling us podcasting was the future. It's not a strategy shift, it's an admission that the numbers never worked.",
+      "expectCategory": "negation-assertion"
+    },
+    {
+      "id": "faux-insight-and-recap",
+      "note": "Fake-profound setup and a summarising closer",
+      "post": "Here's the thing about the Spotify cuts that most people are missing. The company built a podcast business on acquisition rather than audience. That was always going to unwind eventually.\nIn short, the strategy was never really a strategy.",
+      "expectCategory": "faux-insight"
+    },
+    {
+      "id": "puffery-and-weasel",
+      "note": "Unattributed authority plus importance inflation",
+      "post": "Experts agree that this marks a pivotal moment for the audio industry. Studies show that podcast consumption plays a vital role in modern media habits, and the significance of this restructure cannot be overstated.",
+      "expectCategory": "weasel-attribution"
+    },
+    {
+      "id": "staccato-tricolon",
+      "note": "Three-part fragment run",
+      "post": "Spotify has made its choice. Bold. Ruthless. Final. The podcast team is gone and the video pivot is now the whole plan.",
+      "expectCategory": "tricolon"
+    },
+    {
+      "id": "metronome-rhythm",
+      "note": "Every sentence the same length, the quietest tell of all",
+      "post": "Spotify announced a restructure of its podcast division today. The company will reduce headcount across several content teams. Independent producers may see changes to their distribution deals. Industry observers expect further consolidation over the coming months.",
+      "expectCategory": "uniform-rhythm"
+    },
+    {
+      "id": "rhetorical-run-up",
+      "note": "A question used as a run-up rather than a real one",
+      "post": "What if I told you the podcast boom was over?\nSpotify cut around 200 roles this morning and the reaction has been muted.",
+      "expectCategory": "rhetorical-opener"
+    },
+    {
+      "id": "connector-dashes",
+      "note": "The em-dash habit the post-processor strips but the scorer should still see",
+      "post": "Spotify cut the podcast team — around 200 roles — after years of telling the market that audio was the growth story that mattered most.",
+      "expectCategory": "connector-dash"
+    },
+    {
+      "id": "real-qwen-negation",
+      "note": "Real output. Two noun-subject negation-assertions plus a closing rhetorical question.",
+      "post": "Qwen3.8-Max isn't raising the bar for coding, it's flattening it. Everyone's buzzing about how it's the new standard, but it's just another tool that assumes creativity can be automated. Real coding isn't about generating lines faster, it's about solving problems with ingenuity. Tools like this sidestep the messy, iterative process that makes work worthwhile.\n\nCowork features? Fine, if your idea of collaboration is typing into a chatbox. Real teamwork happens when people argue, iterate, and push each other's ideas forward. Tools built to streamline collaboration often end up diluting it.\n\nIs this what progress looks like, tools that make work feel more like ticking boxes?",
+      "expectCategory": "negation-assertion"
+    },
+    {
+      "id": "real-morello-bait",
+      "note": "Real output. Reversed negation-assertion, announced candour, comment-farming closer.",
+      "post": "Tom Morello dropping a new LP isn't news, him pulling Kneecap into the mix kind of is. Belfast's most disruptive Irish-language rap trio on a track with Rage's riff godfather? That's a collab you didn't see coming but now can't unsee.\n\nHis statement's pure Morello: \"I make anti-racist songs for anti-racists.\" Fair play. But let's be honest, the Venn diagram of Rage fans and racists isn't exactly overlapping. Still, kneejerk political art aside, you can't deny his ear for pairing acts who'd never share a stage but sound like they always should.\n\nThe vinyl's exclusive if you're into that kind of thing, but the real sell here is the unexpected pairings. It's not just Kneecap, it's who else he's wrangled onto this record. Who'd you bet on for the next curveball feature?",
+      "expectCategory": "engagement-bait"
+    },
+    {
+      "id": "real-brighteyes-split",
+      "note": "Real output. Negation-assertion split across a full stop, plus a closing question.",
+      "post": "Bright Eyes cancelling those tour dates wasn't just about vocal issues. Conor Oberst was in a rough spot, and the rumours were right. Touring hits hard, even for someone who's been at it as long as Oberst.\n\nNow he's back, playing shows and shifting pre-rolls, which feels like him finding his footing again. But it's not some triumphant comeback narrative. It's just a musician figuring out how to keep going, like most of them do.\n\nArtists burn out fast if they don't reckon with how unsustainable the grind is. How do you think the industry could better handle that, without waiting for someone to hit the edge?",
+      "expectCategory": "negation-assertion"
+    },
+    {
+      "id": "real-truefoundry-triple",
+      "note": "Real output. Anaphoric triple inside one sentence, plus a portentous closing generality.",
+      "post": "TrueFoundry's new AI agent harness undercuts Claude by up to 75%. That's the real story here.\n\nCheaper agents mean more experiments, more failures, more weird little tools that actually work. San Francisco's playing the long game.",
+      "expectCategory": "anaphoric-triple"
+    },
+    {
+      "id": "real-truefoundry-correction",
+      "note": "Real output. The not X, but Y correction shape, a dismissive opener, and the same that's the real framing.",
+      "post": "Another AI agent framework? Yawn. TrueFoundry's pitch is actually interesting: their open source TrueForche cuts costs by 30-75% vs Claude. That's the real bottleneck right now, not another feature set, but making this stuff affordable to run at scale. If you're building agents, check the price tag first.",
+      "expectCategory": "negation-correction"
+    },
+    {
+      "id": "real-jingle-listicle",
+      "note": "Real output. Question answered by a one-word fragment, a modal negation-assertion opener, a listicle preamble and a false-dichotomy closer.",
+      "post": "AI jingle tools won't kill composers. They'll expose the hacks. Here's why:\n\n1. **The bar for \"good enough\" just got lower**\nJingle Buddy makes passable station IDs overnight. That's bad news for anyone charging £500 for a generic beds-and-voice package.\n\n2. **Real composers work faster than the AI**\nThe demo tracks sound like a 2012 library music reject. Any pro with a decent template library can outpace that quality before lunch.\n\n3. **Clients will finally have to articulate what they want**\n\"Make it sound epic\" won't cut it when the AI spits back fifteen versions of mediocrity. Briefs will get specific or die.\n\n4. **The mid-tier jingle houses are screwed**\nThe ones running stale formulas with stock vocals? Gone. The ones with a sound you'd recognise blind? They'll double their rates.\n\n5. **This is a brief-writing tool, not a creativity tool**\nFeed it your rough idea, trash the output, then hire a human to build the keeper.\n\nRadio imaging's about to get very boring or very interesting. No in-between.",
+      "expectCategory": "question-fragment"
+    },
+    {
+      "id": "real-organic-curly-apostrophe",
+      "note": "Real output with curly apostrophes that used to hide negation-assertion.",
+      "post": "The idea that organic breakthroughs are dead is lazy. They just don’t look like they used to.\n\nLabels and DSPs want you to believe you need their machine because it keeps them relevant. But the real shift isn’t about algorithms, it’s about attention spans. An artist going viral on TikTok today has more leverage than one grinding playlists in 2018. The gatekeepers changed, not the game.\n\nI’ve seen acts blow up from a single sync placement or a fan edit that caught fire. No A&R, no budget, just the right moment. The tools are there if you stop waiting for permission.",
+      "expectCategory": "negation-assertion"
+    },
+    {
+      "id": "real-astra-split-negation",
+      "note": "Live production tweet 4 Sep 2026. Split we-not / we-are without intensifier; previously scored clean.",
+      "post": "OpenAI's calling GPT-6 Astra the smartest model on Earth. It's built for agentic tasks, computer use. We're not chatting with a bot anymore. We're hiring one. It can click, type, navigate. That's a colleague.",
+      "expectCategory": "negation-assertion"
+    },
+    {
+      "id": "real-brexit-faux-insight",
+      "note": "Live production LinkedIn 31 Aug 2026. Multiple faux-insight openers.",
+      "post": "Here's the truth: Brexit didn't just cost bands gigs, it cost them careers. According to a UK government report, touring restrictions since 2020 wiped out £200 million from the UK and nearly 2,500 jobs. Across the EU, the damage hit £1 billion and 17,000 jobs. That's not a hiccup. It's a wipeout.\n\nWhat's wild is how predictable this was. Everyone warned that visas, carnets, and transport costs would crush smaller acts. But here's the kicker: it's not just about money. The report shows it's the intangible stuff, networks, collaborations, exposure, that's been hit hardest. You can't invoice for lost momentum.\n\nThe industry's still debating whether Brexit was worth it for musicians. Spoiler: it wasn't. But here's what no one's saying: this isn't just about politics. It's about a generation of artists who've been told, implicitly, that their work doesn't matter enough to fix. That's the real cost.",
+      "expectCategory": "faux-insight"
+    }
+  ]
+}

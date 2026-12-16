@@ -1,0 +1,73 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+.next
+dist
+.turbo
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.vercel.*
+.env.vercel.production
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+# Routine state must persist between scheduled runs. Without this negation the
+# daily sweep writes a runs log that git silently ignores, so every run believes
+# it is the first and re-drafts replies it has already drafted.
+!.claude/docs/routines/*.log
+# Session receipts are per-session runtime artefacts written by TAP's
+# scripts/ops/session-receipt.py, keyed by session id. Same rule as TAP: the
+# receipts stay local, or every session that closes out here dirties the tree.
+.claude/state/session-receipts/
+
+# Testing
+coverage
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Vercel
+.vercel
+
+# Build info
+tsconfig.tsbuildinfo
+
+# Supabase temp
+supabase/.temp
+
+# Playwright
+test-results/
+playwright-report/
+
+# env files must never be tracked (audit 22 Jul 2026 — creds were committed)
+.env.current
+.env.newsjack
+.env.newsjack-now
+.env*
+!.env.example
+!apps/web/.env.example
+
+# Local agent run artefacts
+.pi-subagents/
+
+# Personal Claude Code settings (e.g. a defaultMode you prefer locally)
+.claude/settings.local.json

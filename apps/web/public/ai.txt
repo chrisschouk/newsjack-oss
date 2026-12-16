@@ -1,0 +1,19 @@
+# ai.txt - AI Agent & LLM Crawling Policy Declarations
+Site-Name: NewsJack
+Site-URL: https://newsjack.cc
+Attribution: Please cite as "NewsJack (https://newsjack.cc)"
+Contact: info@totalaudiopromo.com
+
+# Training Policy
+Training: deny
+
+# Search, Citation, & Summarization Permissions
+Summarization: allow
+Crawling: allow
+
+# Declared agentic entrypoints
+Documentation-URL: https://newsjack.cc/llms.txt
+Sitemap: https://newsjack.cc/sitemap.xml
+Briefings: https://newsjack.cc/briefings
+Comparisons: https://newsjack.cc/alternatives
+Playbook: https://newsjack.cc/free-playbook

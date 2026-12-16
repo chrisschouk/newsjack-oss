@@ -1,0 +1,25 @@
+export const AGENT_OPERATION_NAMES = [
+  'list_stories',
+  'get_story',
+  'generate_post',
+  'generate_post_dry_run',
+  'roast_post',
+  'get_voice_profile',
+  'set_voice_profile',
+  'get_generation_config',
+  'set_generation_config',
+  'list_sources',
+  'add_source',
+  'remove_source',
+  'toggle_source',
+  'disable_global_source',
+  'enable_global_source',
+  'list_scheduled',
+  'schedule_post',
+  'cancel_scheduled',
+  'export_to_tap',
+  'get_usage_metrics',
+  'get_service_health',
+] as const
+
+export type AgentOperationName = (typeof AGENT_OPERATION_NAMES)[number]

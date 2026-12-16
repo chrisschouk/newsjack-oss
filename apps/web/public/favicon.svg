@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="nj" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ef4444"/>
+      <stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#nj)"/>
+  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"
+        transform="translate(64 64) scale(3.6) translate(-12 -12)"
+        fill="#ffffff"/>
+</svg>

@@ -1,0 +1,54 @@
+{
+  "name": "newsjack-mcp",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server and CLI adapter for NewsJack hosted Agent Operations.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "newsjack": "./dist/bin.js",
+    "newsjack-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "newsjack",
+    "mcp",
+    "model-context-protocol",
+    "music-pr",
+    "music-industry",
+    "claude",
+    "ai-agent",
+    "total-audio-promo"
+  ],
+  "author": "Chris Schofield",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chrisschouk/newsjack-oss",
+    "directory": "packages/mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@totalaudiopromo/newsjack-sdk": "workspace:*",
+    "commander": "^13.1.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.8"
+  }
+}
