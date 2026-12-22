@@ -16,6 +16,7 @@
  */
 
 import type { Json } from '@/lib/database.types'
+import { isDeathOrTragedy } from '@/lib/briefings/sensitive'
 import { headlineStems, sameStory } from '@/lib/briefings/same-story'
 
 export interface SelectableStory {
@@ -38,13 +39,14 @@ export function industryFor(metadata: Json | null): string {
   return typeof metadata.industry === 'string' ? metadata.industry : 'music'
 }
 
-/** Distinct rows with a url and title, first copy of each url kept. */
+/** Distinct rows with a url and title, first copy of each url kept, deaths and tragedies left out. */
 function eligibleRows<T extends SelectableStory>(rows: T[]): Array<Eligible<T>> {
   const seen = new Set<string>()
   const eligible: Array<Eligible<T>> = []
   for (const row of rows) {
     if (!row.url || !row.title || seen.has(row.url)) continue
     seen.add(row.url)
+    if (isDeathOrTragedy(row.title)) continue
     eligible.push(row as Eligible<T>)
   }
   return eligible

@@ -49,7 +49,13 @@ describe('selectBriefingStories with repeated news', () => {
   ]
 
   it('shows each piece of news once', () => {
-    expect(selectBriefingStories(thirteenth, 5).map((s) => s.url)).toEqual(['g1', 'b1', 'm1', 'u1'])
+    expect(selectBriefingStories(thirteenth, 5).map((s) => s.url)).toEqual(['g1', 'b1', 'u1'])
+  })
+
+  it('leaves out a death and gives its place to the next story', () => {
+    const urls = selectBriefingStories(thirteenth, 3).map((s) => s.url)
+    expect(urls).not.toContain('m1')
+    expect(urls).toHaveLength(3)
   })
 
   it('ranks equal scores by how many feeds carried the story', () => {
