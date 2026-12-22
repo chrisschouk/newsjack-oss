@@ -324,7 +324,7 @@ If you want the daily briefings instead of the quarterly playbook, NewsJack runs
 - The 12 RSS sources above are publicly available. The mechanic isn't the moat. The scoring is.
 - The case studies are real and the angles are derived from posts that performed. Individual account names are withheld where consent wasn't given for individual quotation.
 
-Built with care in the UK by Total Audio Promo Ltd.
+Built with care in the UK by Chris Schofield, trading as Total Audio Promo.
 
 Sibling products you might also like:
 - [totalaud.io](https://totalaud.io) — calm release-planning workspace for indie artists
