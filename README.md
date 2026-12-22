@@ -21,7 +21,7 @@
   <a href="self-host/README.md"><img alt="Self-host with Docker Compose" src="https://img.shields.io/badge/self--host-Docker_Compose-ef4444?style=flat-square&labelColor=1c1917"></a>
 </p>
 
-NewsJack reads music-industry news for you and emails you each morning with the stories worth a post, an angle for each, and a draft of the lead post in your own voice. It is for independent artists, managers, publicists and small labels who have something to say about their industry and no time to read 65 news feeds before breakfast.
+NewsJack reads music-industry news for you and emails you each morning with the stories worth a post, an angle for each, and a draft of the lead post in your own voice. It is for independent artists, managers, publicists and small labels who have something to say about their industry and no time to read 64 news feeds before breakfast.
 
 You edit the draft. You press publish. Nothing goes out on its own.
 
