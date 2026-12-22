@@ -259,25 +259,36 @@ function storyRows(
   article: FeedItem,
   job: FeedJob,
   recipients: string[],
+  focused: boolean,
   relevance: number,
   keywords: UserKeywords,
   jevShadow: JevShadowRow | null
 ): StoryInsert[] {
   const detectedAt = normalisePublicationDate(article.pubDate)
   const haystack = `${article.title} ${article.summary}`.toLowerCase()
-  return recipients.map((userId) => ({
-    user_id: userId,
-    title: article.title,
-    summary: article.summary,
-    url: article.link,
-    source_name: job.source.name,
-    relevance_score: boostedRelevance(relevance, userId, haystack, keywords),
-    urgency: calculateUrgency(detectedAt),
-    status: 'new',
-    detected_at: detectedAt,
-    metadata: { industry: job.industry },
-    ...(jevShadow ?? {}),
-  }))
+  return recipients.map((userId) => {
+    const boosted = boostedRelevance(relevance, userId, haystack, keywords)
+    return {
+      user_id: userId,
+      title: article.title,
+      summary: article.summary,
+      url: article.link,
+      source_name: job.source.name,
+      relevance_score: boosted,
+      urgency: calculateUrgency(detectedAt),
+      status: 'new',
+      detected_at: detectedAt,
+      // A boost or a focus makes the score one reader's preference. Both are
+      // marked so the public briefing can rank by news value instead
+      // (lib/briefings/select.ts). The focus text itself is not copied here.
+      metadata: {
+        industry: job.industry,
+        ...(boosted === relevance ? {} : { base_relevance: relevance }),
+        ...(focused ? { focused: true } : {}),
+      },
+      ...(jevShadow ?? {}),
+    }
+  })
 }
 
 async function rowsForArticle(
@@ -322,7 +333,17 @@ async function rowsForArticle(
       focus || null,
       ctx.shadowBudget
     )
-    rows.push(...storyRows(article, job, recipients, scored.score, ctx.userKeywords, jevShadow))
+    rows.push(
+      ...storyRows(
+        article,
+        job,
+        recipients,
+        focus !== '',
+        scored.score,
+        ctx.userKeywords,
+        jevShadow
+      )
+    )
   }
   return rows
 }

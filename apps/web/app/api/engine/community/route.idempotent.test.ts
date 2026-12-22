@@ -27,6 +27,7 @@ const state = {
   heldUrls: [] as string[],
   insertErrors: [] as InsertError[],
   inserted: [] as Row[][],
+  updated: [] as Row[],
 }
 
 /**
@@ -38,7 +39,7 @@ function fakeQuery(table: string) {
   const calls: string[] = []
   const query: Record<string, unknown> = {}
   const chain = () => query
-  for (const method of ['select', 'eq', 'order', 'limit', 'update']) {
+  for (const method of ['select', 'eq', 'order', 'limit']) {
     query[method] = (...args: unknown[]) => {
       calls.push(`${method}:${String(args[0])}`)
       return chain()
@@ -46,6 +47,10 @@ function fakeQuery(table: string) {
   }
   query.in = (column: string) => {
     calls.push(`in:${column}`)
+    return chain()
+  }
+  query.update = (input: Row) => {
+    state.updated.push(input)
     return chain()
   }
   query.insert = (input: Row | Row[]) => {
@@ -113,6 +118,7 @@ describe('GET /api/engine/community lands what it can', () => {
     state.heldUrls = []
     state.insertErrors = []
     state.inserted = []
+    state.updated = []
   })
 
   afterEach(() => {
@@ -189,5 +195,21 @@ describe('GET /api/engine/community lands what it can', () => {
     const detectedAt = new Date(String(state.inserted[0][0].detected_at)).getTime()
     expect(detectedAt).toBeGreaterThanOrEqual(before)
     expect(detectedAt).toBeLessThanOrEqual(Date.now())
+  })
+
+  it('lifts the unboosted score with community heat and keeps the focus mark', async () => {
+    state.itemsByIndustry = { music: [thread({ presenceHeat: 1 })] }
+    const metadata = { industry: 'music', base_relevance: 0.5, focused: true }
+    state.existingStories = [
+      { id: 's1', title: thread().title, user_id: 'user-1', relevance_score: 0.65, metadata },
+    ]
+
+    await run()
+
+    expect(state.updated).toHaveLength(1)
+    expect(state.updated[0]).toMatchObject({
+      relevance_score: 0.79,
+      metadata: { industry: 'music', base_relevance: 0.7, focused: true },
+    })
   })
 })

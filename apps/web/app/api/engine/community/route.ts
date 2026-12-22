@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server'
 import { fetchCommunityItems } from '@/lib/engine/community'
 import { writeCommunityCache } from '@/lib/engine/community-cache'
 import { planCommunityMerge, unheldInserts } from '@/lib/engine/community-merge'
-import type { CommunityInsert, ExistingStory } from '@/lib/engine/community-merge'
+import type { CommunityInsert, CommunityMatch, ExistingStory } from '@/lib/engine/community-merge'
+import { blendRelevance } from '@/lib/engine/community-scoring'
 import { normalisePublicationDate } from '@/lib/engine/policy'
 import { insertStories } from '@/lib/engine/story-insert'
 import { requireCronAuth } from '@/lib/cron-auth'
@@ -89,6 +90,16 @@ function jsonObject(value: Json | null): { [key: string]: Json | undefined } {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
 }
 
+/**
+ * Community heat is public, so it lifts the unboosted score as well. Only
+ * stories a reader's keywords boosted carry one (see scan.ts storyRows).
+ */
+function amplifiedBase({ story, heat }: CommunityMatch): { base_relevance?: number } {
+  const base = story.metadata?.base_relevance
+  if (typeof base !== 'number') return {}
+  return { base_relevance: Math.max(base, Number(blendRelevance(base, heat).toFixed(2))) }
+}
+
 async function applyMergeForIndustry(
   supabase: NewsjackSupabase,
   industry: string,
@@ -130,6 +141,7 @@ async function applyMergeForIndustry(
     const elevated = Math.max(blendedScore, match.story.relevance_score)
     const mergedMetadata = {
       ...(match.story.metadata ?? {}),
+      ...amplifiedBase(match),
       community_heat: Number(match.heat.toFixed(2)),
       community_sources: [match.item.sourceLabel],
     }

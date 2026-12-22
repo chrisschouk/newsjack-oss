@@ -175,6 +175,33 @@ describe('rejected articles are scored once', () => {
   })
 })
 
+describe('a reader keyword boost', () => {
+  it('lifts the score for that reader and keeps the unboosted score beside it', async () => {
+    scoreStoryDetailed.mockImplementation(async () => ({ score: 0.8, source: 'ai', rawText: null }))
+    db.user_industries.push({ industry_slug: 'music', user_id: 'user-2', focus: null })
+    db.user_keywords = [{ user_id: 'user-1', keyword: 'Distribution' }]
+
+    await scan()
+
+    const rowFor = (userId: string) => db.stories.find((row) => row.user_id === userId)
+    expect(rowFor('user-1')?.relevance_score).toBeCloseTo(0.95)
+    expect(rowFor('user-1')?.metadata).toEqual({ industry: 'music', base_relevance: 0.8 })
+    expect(rowFor('user-2')).toMatchObject({ relevance_score: 0.8 })
+    expect(rowFor('user-2')?.metadata).toEqual({ industry: 'music' })
+  })
+})
+
+describe('a reader focus', () => {
+  it('marks the score as focused without copying the focus text', async () => {
+    scoreStoryDetailed.mockImplementation(async () => ({ score: 0.8, source: 'ai', rawText: null }))
+    db.user_industries = [{ industry_slug: 'music', user_id: 'user-1', focus: 'UK venues' }]
+
+    await scan()
+
+    expect(db.stories[0].metadata).toEqual({ industry: 'music', focused: true })
+  })
+})
+
 describe('custom and switched-off feeds', () => {
   beforeEach(() => {
     scoreStoryDetailed.mockImplementation(async () => ({ score: 0.8, source: 'ai', rawText: null }))
