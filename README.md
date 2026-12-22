@@ -106,6 +106,6 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 
 ## Licence
 
-[MIT](LICENSE). Copyright Total Audio Promo Ltd.
+[MIT](LICENSE). Copyright Chris Schofield, trading as Total Audio Promo.
 
 Questions: [info@totalaudiopromo.com](mailto:info@totalaudiopromo.com) or [@chrisschouk](https://x.com/chrisschouk) on X.
