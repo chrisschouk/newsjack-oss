@@ -10,7 +10,6 @@
  * rare repair pass or ship as stillDirty.
  */
 
-import { SLOP_WORDS } from './voice'
 import {
   foldApostrophes,
   splitSentences,
@@ -93,6 +92,61 @@ function stripPhrases(text: string, phrases: readonly string[]): string {
 }
 
 /**
+ * Plain words for the banned ones. Deleting a noun or a verb breaks the
+ * sentence: "whoever holds the masters holds the leverage in any licensing
+ * conversation" becomes "holds the in any licensing conversation".
+ *
+ * First match wins, so phrases and nouns come before the bare word. Every
+ * replacement starts with a consonant sound, so the "a" in front stays right.
+ */
+const PLAIN_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bnavigate the landscape\b/gi, 'find a way through'],
+  [/\bproprietary silos\b/gi, 'closed systems'],
+  [/\bsilos\b/gi, 'closed systems'],
+  [/\bparadigm shift\b/gi, 'change'],
+  [/\bquiet revolution\b/gi, 'slow change'],
+  [/\bgame-changer\b/gi, 'big change'],
+  [/\b(?:game-changing|transformative)\b/gi, 'major'],
+  [/\bcutting-edge\b/gi, 'new'],
+  [/\brobust\b/gi, 'strong'],
+  [/\ba testament to\b/gi, 'proof of'],
+  [/\btestament\b/gi, 'proof'],
+  [/\bdelve\b/gi, 'dig'],
+  [/\bfoster\b/gi, 'build'],
+  [
+    /(?<=\b(?:to|can|could|will|would|should|must|and|or|you|we|they|artists|labels) )leverage\b/gi,
+    'use',
+  ],
+  [/(?<=^|[.!?:]\s|\n)leverage\b/gi, 'use'],
+  [/\bleverage\b/gi, 'power'],
+  [/\butilise\b/gi, 'use'],
+  [/\b(?:facilitate|empower)\b/gi, 'help'],
+  [/\bstreamline\b/gi, 'simplify'],
+  [/\belevate\b/gi, 'raise'],
+  [/\bembark on\b/gi, 'start'],
+  [/\bembark\b/gi, 'set off'],
+  [/\bunlock\b/gi, 'open up'],
+  [/\brealm\b/gi, 'field'],
+  [/\btapestry\b/gi, 'mix'],
+  [/\bunderscores\b/gi, 'shows'],
+  [/\bcatalyst\b/gi, 'cause'],
+  [/\bcatalysts\b/gi, 'causes'],
+  [/\bspearhead\b/gi, 'lead'],
+  [/\bbeacon\b/gi, 'signal'],
+]
+
+/** Swap each banned word for a plain one, keeping a leading capital. */
+export function replaceSlopWords(text: string): string {
+  return PLAIN_WORDS.reduce(
+    (out, [pattern, plain]) =>
+      out.replace(pattern, (found) =>
+        /^[A-Z]/.test(found) ? plain[0].toUpperCase() + plain.slice(1) : plain
+      ),
+    text
+  )
+}
+
+/**
  * Faux-insight openers that lead a sentence or follow a colon.
  * "Here's the thing about X. Claim." → "Claim." / "Here's the truth: Claim." → "Claim."
  */
@@ -167,7 +221,7 @@ export function scrubSlop(text: string, options: ScrubOptions = {}): string {
   let out = stripWrappers(text)
   out = stripFauxInsightOpeners(out)
   out = stripClosingRecapSentences(out)
-  out = stripPhrases(out, SLOP_WORDS)
+  out = replaceSlopWords(out)
   out = stripPhrases(out, BANNED_PHRASES)
   if (options.avoidWords?.length) out = stripPhrases(out, options.avoidWords)
   if (options.hashtags === false) out = stripHashtags(out)

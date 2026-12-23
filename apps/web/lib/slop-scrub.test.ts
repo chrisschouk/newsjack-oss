@@ -6,11 +6,13 @@ import { describe, it, expect } from 'vitest'
 import { scoreSlop } from '@/lib/slop-score'
 import { needsRepair } from '@/lib/slop-repair'
 import {
+  replaceSlopWords,
   scrubSlop,
   stripHashtags,
   stripWrappers,
   scrubSplitNegation,
 } from '@/lib/slop-scrub'
+import { SLOP_WORDS } from '@/lib/voice'
 import { SLOPPY_POSTS, CLEAN_POSTS } from '@/lib/slop-fixtures'
 
 describe('scrubSlop', () => {
@@ -30,6 +32,28 @@ describe('scrubSlop', () => {
     })
     expect(out.toLowerCase()).not.toContain('delve')
     expect(out.toLowerCase()).not.toContain('genuinely')
+  })
+
+  it.each([
+    [
+      'Whoever holds the masters holds the leverage in any licensing conversation.',
+      'Whoever holds the masters holds the power in any licensing conversation.',
+    ],
+    ['We should delve into this.', 'We should dig into this.'],
+    ['Labels can leverage catalogue.', 'Labels can use catalogue.'],
+    ['Leverage the back catalogue.', 'Use the back catalogue.'],
+    ['The tour is a testament to patience.', 'The tour is proof of patience.'],
+  ])('keeps the sentence whole: %s', (before, after) => {
+    expect(scrubSlop(before)).toBe(after)
+  })
+
+  it('has a plain word for every banned word, and none of them is banned', () => {
+    for (const word of SLOP_WORDS) {
+      const out = replaceSlopWords(`The ${word} moved.`)
+      expect(out, word).not.toContain(word)
+      expect(out, word).toMatch(/^The [a-z].* moved\.$/)
+      expect(scoreSlop(out).score, `${word}: ${out}`).toBe(0)
+    }
   })
 
   it('scrubs the Astra split-negation tell without an LLM', () => {
