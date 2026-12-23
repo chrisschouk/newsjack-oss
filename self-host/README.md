@@ -7,6 +7,8 @@ You need Docker with Compose v2, Node 20 or later (only for the setup script), a
 - [OpenRouter](https://openrouter.ai/keys) pays for scoring stories and drafting posts. Expect a few pence a day.
 - [Resend](https://resend.com/api-keys) sends the morning email and your sign-in codes.
 
+Run `docker compose version` before you start. Docker Desktop includes Compose. If you installed Docker with Homebrew or run it through Colima, Compose is a separate install, and without it the command answers `unknown command: docker compose`. Docker's [install guide](https://docs.docker.com/compose/install/) covers each system.
+
 ## Start it
 
 ```bash
@@ -27,7 +29,7 @@ Then start everything:
 docker compose -f self-host/docker-compose.yml up -d --build
 ```
 
-The first build takes a few minutes. When it finishes, open <http://localhost:3000/signin>, enter your email and type the six-digit code you are sent.
+The first build can take around ten minutes on a laptop. Port 3000 needs to be free. When it finishes, open <http://localhost:3000/signin>, enter your email and type the six-digit code you are sent.
 
 ## First run
 
@@ -49,11 +51,10 @@ The schedule is the same one newsjack.cc runs, read from `apps/web/vercel.json`.
 
 The briefing needs at least one story scoring 0.6 or more in the last 24 hours (`BRIEFING_MIN_STORIES` in `.env` raises that), so the first email usually arrives the morning after your first day of scanning. In the UK, 07:20 UTC is 07:20 in winter and 08:20 in summer.
 
-To check the email without waiting, run the two jobs by hand:
+To check the email without waiting, run the two jobs by hand from the repository folder:
 
 ```bash
-cd self-host
-source <(grep ^CRON_SECRET= .env)
+CRON_SECRET=$(grep ^CRON_SECRET= self-host/.env | cut -d= -f2-)
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/briefings/refresh
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/briefings/send
 ```
