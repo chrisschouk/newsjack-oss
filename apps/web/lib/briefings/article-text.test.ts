@@ -10,6 +10,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   extractArticleText,
+  extractDescription,
   fetchArticleText,
   MAX_ARTICLE_CHARS,
   type ArticleFetchDeps,
@@ -188,5 +189,21 @@ describe('fetchArticleText', () => {
     const wall = '<body><nav>Home</nav><div>Subscribe to read this article.</div></body>'
     const result = await fetchArticleText('https://example.com/story', withResponse(html(wall)))
     expect(result).toEqual({ text: '', status: 'unparseable' })
+  })
+})
+
+describe('extractDescription', () => {
+  it('reads the link preview description whichever way round its attributes are', () => {
+    expect(
+      extractDescription(`<meta property="og:description" content="It&#8217;s out now.">`)
+    ).toBe('It’s out now.')
+    expect(extractDescription(`<meta content='Out now.' name='description' />`)).toBe('Out now.')
+  })
+
+  it('is undefined when the page gives none', () => {
+    expect(
+      extractDescription('<meta name="viewport" content="width=device-width">')
+    ).toBeUndefined()
+    expect(extractDescription('<meta name="description" content="">')).toBeUndefined()
   })
 })

@@ -23,7 +23,7 @@
  * the guard is the right one rather than a second copy of it.
  */
 
-import { stripHtml } from '@/lib/summary'
+import { cleanSummary, stripHtml } from '@/lib/summary'
 import { resolvePublicFeedUrl } from '@/lib/engine/feed-url'
 
 /** Why an article is or is not available to ground on. */
@@ -43,6 +43,8 @@ export type ArticleText = {
   /** The extracted prose, or '' for every status other than 'fetched'. */
   text: string
   status: ArticleTextStatus
+  /** The publisher's own one-line description of the page, when it gives one. */
+  description?: string
 }
 
 /** Seams for tests: a stub fetch and a stub URL check, both real in production. */
@@ -182,6 +184,18 @@ export function extractArticleText(html: string): string {
   return capText(prose.replace(/\s+/g, ' ').trim())
 }
 
+const META_TAG = /<meta\b[^>]*>/gi
+const DESCRIPTION_KEY = /\b(?:property|name)\s*=\s*["'](?:og:)?description["']/i
+const CONTENT_ATTRIBUTE = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+
+/** The description a publisher writes for link previews, or undefined. */
+export function extractDescription(html: string): string | undefined {
+  const tag = html.match(META_TAG)?.find((meta) => DESCRIPTION_KEY.test(meta))
+  const content = tag?.match(CONTENT_ATTRIBUTE)
+  if (!content) return undefined
+  return decodeTypography(cleanSummary(content[1] ?? content[2])) || undefined
+}
+
 /** Only HTML is worth parsing; a missing header is treated as a page, not a file. */
 function isHtmlResponse(response: Response): boolean {
   const type = response.headers.get('content-type')
@@ -236,7 +250,7 @@ export async function fetchArticleText(
 
     const text = extractArticleText(html)
     if (text.length < MIN_ARTICLE_CHARS) return unavailable('unparseable')
-    return { text, status: 'fetched' }
+    return { text, status: 'fetched', description: extractDescription(html) }
   } catch (error) {
     return unavailable(classifyFetchFailure(error))
   }

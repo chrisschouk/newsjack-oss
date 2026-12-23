@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from '@/lib/database.types'
 import { generateAngles, generateLeadDraft, type StoryAngle } from '@/lib/briefings/drafting'
 import { fetchArticleText } from '@/lib/briefings/article-text'
+import { withArticleBlurbs } from '@/lib/briefings/blurbs'
 import { requireCronAuth } from '@/lib/cron-auth'
 import { toJson } from '@/lib/database'
 import {
@@ -12,6 +13,7 @@ import {
   industryFor,
   publiclyScored,
   selectBriefingStories,
+  sourceFor,
 } from '@/lib/briefings/select'
 
 const QUALITY_FLOOR = 0.6
@@ -85,7 +87,7 @@ function toBriefingStory(
     id: `${today.replace(/-/g, '')}-${index + 1}`,
     title: story.title,
     summary: story.summary ?? '',
-    source: story.source_name ?? 'unknown',
+    source: sourceFor(story.metadata, story.source_name),
     sourceUrl: story.url,
     relevanceScore: Math.round(score),
     viralPotential: Math.min(100, Math.round(score * 0.95)),
@@ -167,15 +169,16 @@ export async function GET(req: NextRequest) {
 
   try {
     const rows = await loadRecentStories(supabase)
-    const top = selectBriefingStories(rows, TOP_N)
-    if (top.length < briefingMinStories(TOP_N)) {
+    const picked = selectBriefingStories(rows, TOP_N)
+    if (picked.length < briefingMinStories(TOP_N)) {
       return NextResponse.json({
         skipped: true,
-        reason: `quality floor not met: ${top.length} stories above ${QUALITY_FLOOR}`,
+        reason: `quality floor not met: ${picked.length} stories above ${QUALITY_FLOOR}`,
         stories_considered: rows.length,
       })
     }
 
+    const top = await withArticleBlurbs(picked)
     const today = new Date().toISOString().slice(0, 10)
     const stories = await draftBriefingStories(top, today)
     const { headline } = await saveBriefing(supabase, today, top, stories)

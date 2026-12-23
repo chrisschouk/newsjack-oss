@@ -8,7 +8,7 @@
  * changing scan.ts at all.
  */
 
-import { cleanSummary, stripHtml } from '@/lib/summary'
+import { cleanSummary, stripHtml, usefulSummary } from '@/lib/summary'
 import { resolvePublicFeedUrl } from '@/lib/engine/feed-url'
 import { publisherTitle } from '@/lib/engine/aggregator-title'
 
@@ -17,6 +17,8 @@ export interface FeedItem {
   link: string
   summary: string
   pubDate: string
+  /** Who published it, when an aggregator such as Google News names them. */
+  publisher?: string
 }
 
 /**
@@ -159,8 +161,18 @@ const RSS_TITLE = /<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i
 const RSS_LINK = /<link[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i
 const RSS_DESCRIPTION = /<description[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i
 const RSS_PUB_DATE = /<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i
+/** The article itself, which some feeds send beside or instead of a description. */
+const RSS_CONTENT = /<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i
 /** The original publisher, which aggregators such as Google News name. */
 const RSS_SOURCE = /<source[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/source>/i
+
+/** The description, or the opening of the article when the description says nothing new. */
+function rssSummary(content: string, title: string): string {
+  const description = usefulSummary(title, content.match(RSS_DESCRIPTION)?.[1] ?? '')
+  if (description) return description
+  const article = content.match(RSS_CONTENT)?.[1] ?? ''
+  return usefulSummary(title, article.replace(/<!\[CDATA\[|\]\]>/g, ''))
+}
 
 /** One RSS <item>, or null when it has no title or link, or is a social post. */
 function rssItem(content: string): FeedItem | null {
@@ -169,19 +181,17 @@ function rssItem(content: string): FeedItem | null {
   if (!titleMatch || !linkMatch) return null
 
   const sourceMatch = content.match(RSS_SOURCE)
-  const title = publisherTitle(
-    cleanTitle(titleMatch[1]),
-    sourceMatch ? cleanTitle(sourceMatch[1]) : null
-  )
+  const publisher = sourceMatch ? cleanTitle(sourceMatch[1]) : null
+  const title = publisherTitle(cleanTitle(titleMatch[1]), publisher)
   if (!title) return null
 
-  const descMatch = content.match(RSS_DESCRIPTION)
   const pubDateMatch = content.match(RSS_PUB_DATE)
   return {
     title,
     link: linkMatch[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim(),
-    summary: descMatch ? cleanSummary(descMatch[1]) : '',
+    summary: rssSummary(content, title),
     pubDate: pubDateMatch ? cleanDate(pubDateMatch[1]) : new Date().toISOString(),
+    ...(publisher ? { publisher } : {}),
   }
 }
 

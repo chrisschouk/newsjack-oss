@@ -50,6 +50,8 @@ export function stripHtml(raw: string): string {
   return text.replace(/<[^>]*$/, ' ')
 }
 
+const MAX_SUMMARY_CHARS = 400
+
 // Strip feed boilerplate from a summary. Some feeds (notably Hacker News)
 // put "Article URL: … Comments URL: … Points: N # Comments: N" in the
 // description, which reads as broken junk in the UI. Remove that, drop stray
@@ -63,6 +65,37 @@ export function cleanSummary(raw: string): string {
     .replace(/#\s*Comments:\s*\d+/gi, '')
     .replace(/https?:\/\/\S+/gi, '')
     .replace(/\s+/g, ' ')
+    // WordPress feeds end every description with this line, and some, such as
+    // Stereogum's, send nothing else.
+    .replace(/\s*The post (?:(?!The post ).)+ appeared first on .+$/i, '')
     .trim()
-  return cleaned.slice(0, 400)
+  if (cleaned.length <= MAX_SUMMARY_CHARS) return cleaned
+  return `${cleaned.slice(0, MAX_SUMMARY_CHARS - 1).replace(/\s+\S*$/, '')}…`
+}
+
+function words(text: string): string[] {
+  return (
+    text
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  )
+}
+
+/** Long enough for a publisher's name after the headline, too short to be a sentence of news. */
+const MAX_WORDS_AFTER_HEADLINE = 8
+
+/**
+ * The summary, or '' when it only says the headline again.
+ *
+ * Google News sends no summary, just the headline and the publisher's name, so
+ * most of the stories in a briefing read as the same line twice.
+ */
+export function usefulSummary(title: string, summary: string): string {
+  const cleaned = cleanSummary(summary)
+  const heading = words(title)
+  const body = words(cleaned)
+  const shared = Math.min(heading.length, body.length)
+  const repeats = heading.slice(0, shared).every((word, i) => word === body[i])
+  return repeats && body.length <= heading.length + MAX_WORDS_AFTER_HEADLINE ? '' : cleaned
 }

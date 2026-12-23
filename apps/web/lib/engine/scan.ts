@@ -283,6 +283,7 @@ function storyRows(
       // (lib/briefings/select.ts). The focus text itself is not copied here.
       metadata: {
         industry: job.industry,
+        ...(article.publisher ? { publisher: article.publisher } : {}),
         ...(boosted === relevance ? {} : { base_relevance: relevance }),
         ...(focused ? { focused: true } : {}),
       },
