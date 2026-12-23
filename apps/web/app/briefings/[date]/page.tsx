@@ -131,7 +131,9 @@ export default async function BriefingPage({ params }: { params: Promise<{ date:
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-snug">
                 {story.title}
               </h2>
-              <p className="text-slate-300 leading-relaxed mb-3">{story.summary}</p>
+              {story.summary && (
+                <p className="text-slate-300 leading-relaxed mb-3">{story.summary}</p>
+              )}
               <p className="text-sm text-slate-500 mb-6">
                 Source:{' '}
                 <a

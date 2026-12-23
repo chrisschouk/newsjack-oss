@@ -22,10 +22,12 @@
 import type { Json } from '@/lib/database.types'
 import { isDeathOrTragedy } from '@/lib/briefings/sensitive'
 import { headlineStems, sameStory } from '@/lib/briefings/same-story'
+import { usefulSummary } from '@/lib/summary'
 
 export interface SelectableStory {
   url: string | null
   title: string | null
+  summary?: string | null
   metadata: Json | null
   relevance_score?: number | null
   detected_at?: string | null
@@ -37,6 +39,14 @@ interface Cluster<T> {
   lead: Eligible<T>
   stems: Set<string>
   coverage: number
+  /** The lead's own summary, or the first useful one from another feed's copy. */
+  blurb: string
+}
+
+/** The publisher an aggregator named, else the feed the story came from. */
+export function sourceFor(metadata: Json | null, feedName: string | null): string {
+  const publisher = metadataValue(metadata, 'publisher')
+  return typeof publisher === 'string' ? publisher : (feedName ?? 'unknown')
 }
 
 export function industryFor(metadata: Json | null): string {
@@ -99,8 +109,11 @@ function clusterStories<T extends SelectableStory>(rows: Array<Eligible<T>>): Ar
   for (const row of rows) {
     const stems = headlineStems(row.title)
     const match = clusters.find((cluster) => sameStory(cluster.stems, stems))
-    if (match) match.coverage += 1
-    else clusters.push({ lead: row, stems, coverage: 1 })
+    const blurb = usefulSummary(row.title, row.summary ?? '')
+    if (match) {
+      match.coverage += 1
+      match.blurb ||= blurb
+    } else clusters.push({ lead: row, stems, coverage: 1, blurb })
   }
   return clusters
 }
@@ -109,12 +122,13 @@ function detectedTime(row: SelectableStory): number {
   return Date.parse(row.detected_at ?? '') || 0
 }
 
-/** Public scores first, then higher score, wider coverage and newer; otherwise the order given. */
+/** Public scores first, then higher score, wider coverage, a real summary and newer. */
 function byNewsValue<T extends SelectableStory>(a: Cluster<T>, b: Cluster<T>): number {
   return (
     byAudience(a.lead, b.lead) ||
     (b.lead.relevance_score ?? 0) - (a.lead.relevance_score ?? 0) ||
     b.coverage - a.coverage ||
+    Number(b.blurb !== '') - Number(a.blurb !== '') ||
     detectedTime(b.lead) - detectedTime(a.lead)
   )
 }
@@ -127,7 +141,9 @@ export function selectBriefingStories<T extends SelectableStory>(
   const ranked = clusterStories(eligibleRows(rows)).sort(byNewsValue)
   const music = ranked.filter((cluster) => industryFor(cluster.lead.metadata) === 'music')
   const other = ranked.filter((cluster) => industryFor(cluster.lead.metadata) !== 'music')
-  return [...music, ...other].slice(0, limit).map((cluster) => cluster.lead)
+  return [...music, ...other]
+    .slice(0, limit)
+    .map((cluster) => ({ ...cluster.lead, summary: cluster.blurb }))
 }
 
 /**

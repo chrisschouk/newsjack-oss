@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { briefingMinStories, industryFor, publiclyScored, selectBriefingStories } from './select'
+import {
+  briefingMinStories,
+  industryFor,
+  publiclyScored,
+  selectBriefingStories,
+  sourceFor,
+} from './select'
 
 const story = (url: string, industry?: string) => ({
   url,
@@ -48,6 +54,39 @@ describe('publiclyScored', () => {
 
   it('drops a story that only cleared the floor because of a boost', () => {
     expect(publiclyScored([row('boosted', 0.7, 0.55)], 0.6)).toEqual([])
+  })
+})
+
+describe('blurbs and sources', () => {
+  const title = 'Sky Ferreira says she was treated like garbage over Wuthering Heights soundtrack'
+  const copy = (url: string, summary: string) => ({
+    url,
+    title,
+    summary,
+    relevance_score: 0.82,
+    metadata: { industry: 'music' },
+  })
+
+  it("borrows another feed's summary when the lead copy only repeats the headline", () => {
+    const rows = [copy('google', `${title} Stereogum`), copy('direct', 'She wrote four songs.')]
+    expect(selectBriefingStories(rows, 5)).toMatchObject([
+      { url: 'google', summary: 'She wrote four songs.' },
+    ])
+  })
+
+  it('prefers a story with a real summary when score and coverage tie', () => {
+    const rows = [
+      copy('google', title),
+      { ...copy('other', 'Tickets cost £20.'), title: 'Parquet Courts play Brooklyn' },
+    ]
+    expect(selectBriefingStories(rows, 1).map((s) => s.url)).toEqual(['other'])
+  })
+
+  it('names the publisher rather than the Google News search it came from', () => {
+    const feed = 'Google News: music industry'
+    expect(sourceFor({ industry: 'music', publisher: 'Stereogum' }, feed)).toBe('Stereogum')
+    expect(sourceFor({ industry: 'music' }, 'NME')).toBe('NME')
+    expect(sourceFor(null, null)).toBe('unknown')
   })
 })
 

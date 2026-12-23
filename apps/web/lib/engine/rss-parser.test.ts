@@ -209,6 +209,42 @@ describe('HttpRssParser with a Google News feed', () => {
   })
 })
 
+describe('HttpRssParser summaries', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const feed = (item: string) => `<rss><channel><item>${item}</item></channel></rss>`
+
+  it('leaves a Google News summary empty and keeps the publisher', async () => {
+    serveFeed(
+      feed(
+        '<title>Vevo to shut down - NME</title><link>https://news.google.com/rss/articles/1</link>' +
+          '<description>&lt;a href="https://news.google.com/x"&gt;Vevo to shut down&lt;/a&gt;&amp;nbsp;&amp;nbsp;&lt;font color="#6f6f6f"&gt;NME&lt;/font&gt;</description>' +
+          '<source url="https://nme.com">NME</source>'
+      )
+    )
+
+    const [item] = await new HttpRssParser().parse(FEED_URL)
+
+    expect(item).toMatchObject({ title: 'Vevo to shut down', summary: '', publisher: 'NME' })
+  })
+
+  it('opens the article when the description is only the WordPress footer', async () => {
+    serveFeed(
+      feed(
+        '<title>SAULT Release Album</title><link>https://stereogum.com/a</link>' +
+          '<description><![CDATA[<p>The post <a href="https://stereogum.com/a">SAULT Release Album</a> appeared first on <a href="https://stereogum.com">Stereogum</a>.</p>]]></description>' +
+          '<content:encoded><![CDATA[<p>The London group released it at midnight.</p>]]></content:encoded>'
+      )
+    )
+
+    const [item] = await new HttpRssParser().parse(FEED_URL)
+
+    expect(item.summary).toBe('The London group released it at midnight.')
+  })
+})
+
 // ── Interface contract: the seam exists ──
 
 describe('RssParser interface', () => {
