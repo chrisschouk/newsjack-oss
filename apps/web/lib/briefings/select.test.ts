@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { briefingMinStories, industryFor, selectBriefingStories } from './select'
+import { briefingMinStories, industryFor, publiclyScored, selectBriefingStories } from './select'
 
 const story = (url: string, industry?: string) => ({
   url,
@@ -26,6 +26,75 @@ describe('selectBriefingStories', () => {
       { url: 'z', title: null, metadata: null },
     ]
     expect(selectBriefingStories(rows, 5).map((s) => s.url)).toEqual(['a'])
+  })
+})
+
+describe('publiclyScored', () => {
+  const row = (url: string, relevance_score: number, base_relevance?: number) => ({
+    url,
+    title: `Story ${url}`,
+    relevance_score,
+    metadata: base_relevance === undefined ? { industry: 'music' } : { base_relevance },
+  })
+
+  it("ranks by the score without one reader's keyword boost", () => {
+    const rows = [row('boosted', 1, 0.85), row('strong', 0.92), row('plain', 0.7)]
+    expect(publiclyScored(rows, 0.6).map((r) => [r.url, r.relevance_score])).toEqual([
+      ['strong', 0.92],
+      ['boosted', 0.85],
+      ['plain', 0.7],
+    ])
+  })
+
+  it('drops a story that only cleared the floor because of a boost', () => {
+    expect(publiclyScored([row('boosted', 0.7, 0.55)], 0.6)).toEqual([])
+  })
+})
+
+describe('scores judged against one reader focus', () => {
+  const row = (url: string, title: string, relevance_score: number, focused = false) => ({
+    url,
+    title,
+    relevance_score,
+    metadata: focused ? { industry: 'music', focused: true } : { industry: 'music' },
+  })
+  const briefing = (rows: Array<ReturnType<typeof row>>, limit: number) =>
+    selectBriefingStories(publiclyScored(rows, 0.6), limit).map((s) => [s.url, s.relevance_score])
+
+  it('uses the unfocused score when a story has both', () => {
+    const rows = [
+      row('vevo', 'Vevo to shut down as Sony takes over', 0.95, true),
+      row('vevo', 'Vevo to shut down as Sony takes over', 0.65),
+      row('prs', 'PRS reveals final distributions', 0.78),
+    ]
+    expect(briefing(rows, 5)).toEqual([
+      ['prs', 0.78],
+      ['vevo', 0.65],
+    ])
+  })
+
+  it('keeps focused stories to fill a short day, so the briefing never shrinks', () => {
+    const rows = [
+      row('niche', 'Grassroots venue saved in Leeds', 0.95, true),
+      row('prs', 'PRS reveals final distributions', 0.7),
+    ]
+    expect(briefing(rows, 1)).toEqual([['prs', 0.7]])
+    expect(briefing(rows, 2)).toEqual([
+      ['prs', 0.7],
+      ['niche', 0.95],
+    ])
+  })
+
+  it('puts the newer story first when score and coverage tie', () => {
+    const older = {
+      ...row('old', 'Parquet Courts play Brooklyn', 0.85),
+      detected_at: '2026-12-20T01:00:00Z',
+    }
+    const newer = {
+      ...row('new', 'Lil Wayne biopic heads to A24', 0.85),
+      detected_at: '2026-12-20T09:00:00Z',
+    }
+    expect(briefing([older, newer], 2).map(([url]) => url)).toEqual(['new', 'old'])
   })
 })
 

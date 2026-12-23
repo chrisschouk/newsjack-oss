@@ -7,16 +7,21 @@ import { generateAngles, generateLeadDraft, type StoryAngle } from '@/lib/briefi
 import { fetchArticleText } from '@/lib/briefings/article-text'
 import { requireCronAuth } from '@/lib/cron-auth'
 import { toJson } from '@/lib/database'
-import { briefingMinStories, industryFor, selectBriefingStories } from '@/lib/briefings/select'
+import {
+  briefingMinStories,
+  industryFor,
+  publiclyScored,
+  selectBriefingStories,
+} from '@/lib/briefings/select'
 
 const QUALITY_FLOOR = 0.6
 const TOP_N = 5
 /**
  * Stories are stored once per reader, so each article fills several rows.
- * Fifty rows held about twenty distinct articles, too few to fold the
- * rewrites of one story together and still fill the briefing.
+ * A low limit would cut off by each reader's own score before
+ * selectBriefingStories can set personal scores aside.
  */
-const CANDIDATE_ROWS = 300
+const CANDIDATE_ROWS = 1000
 
 type AdminSupabase = SupabaseClient<Database>
 type RawStory = {
@@ -63,7 +68,7 @@ async function loadRecentStories(supabase: AdminSupabase): Promise<RawStory[]> {
     .order('relevance_score', { ascending: false })
     .limit(CANDIDATE_ROWS)
   if (error) throw error
-  return (data ?? []) as RawStory[]
+  return publiclyScored((data ?? []) as RawStory[], QUALITY_FLOOR)
 }
 
 function toBriefingStory(

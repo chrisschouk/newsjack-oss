@@ -11,8 +11,12 @@
  *
  * Each piece of news appears once. Rewrites of the same story from other
  * feeds fold into the first copy (see same-story.ts), and how many feeds
- * carried it breaks ties between equal scores: the model scores most music
- * stories 0.85, so without a tie-break the order was arbitrary.
+ * carried it breaks ties between equal scores, then the newer story wins: the
+ * model reuses a handful of scores, so most days several stories tie.
+ *
+ * The briefing is public, so one reader's settings must not steer it. Keyword
+ * boosts are taken back off, and scores judged against a reader's own focus
+ * only fill the places that unfocused scores leave empty.
  */
 
 import type { Json } from '@/lib/database.types'
@@ -24,6 +28,7 @@ export interface SelectableStory {
   title: string | null
   metadata: Json | null
   relevance_score?: number | null
+  detected_at?: string | null
 }
 
 type Eligible<T> = T & { url: string; title: string }
@@ -35,8 +40,44 @@ interface Cluster<T> {
 }
 
 export function industryFor(metadata: Json | null): string {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return 'music'
-  return typeof metadata.industry === 'string' ? metadata.industry : 'music'
+  const industry = metadataValue(metadata, 'industry')
+  return typeof industry === 'string' ? industry : 'music'
+}
+
+/**
+ * The score without any reader's keyword boost.
+ *
+ * `relevance_score` includes a 0.15 boost when a story matches its owner's
+ * keywords. That is right for their own feed and wrong for a shared briefing,
+ * so the scan keeps the unboosted score in `metadata.base_relevance` whenever
+ * a boost was applied.
+ */
+function publicScore(row: SelectableStory): number {
+  const base = metadataValue(row.metadata, 'base_relevance')
+  return typeof base === 'number' ? base : (row.relevance_score ?? 0)
+}
+
+function metadataValue(metadata: Json | null, key: string): Json | undefined {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return undefined
+  return metadata[key]
+}
+
+/** Scored against one reader's focus text, so the number is theirs alone. */
+function isFocused(row: SelectableStory): boolean {
+  return metadataValue(row.metadata, 'focused') === true
+}
+
+/** Unfocused scores before focused ones, so a story leads with its public copy. */
+function byAudience(a: SelectableStory, b: SelectableStory): number {
+  return Number(isFocused(a)) - Number(isFocused(b))
+}
+
+/** Rows carrying their public score, best first, with those under `floor` gone. */
+export function publiclyScored<T extends SelectableStory>(rows: T[], floor: number): T[] {
+  return rows
+    .map((row) => ({ ...row, relevance_score: publicScore(row) }))
+    .filter((row) => row.relevance_score >= floor)
+    .sort((a, b) => byAudience(a, b) || b.relevance_score - a.relevance_score)
 }
 
 /** Distinct rows with a url and title, first copy of each url kept, deaths and tragedies left out. */
@@ -64,18 +105,26 @@ function clusterStories<T extends SelectableStory>(rows: Array<Eligible<T>>): Ar
   return clusters
 }
 
-/** Higher score first, then wider coverage; otherwise the order given. */
-function byScoreThenCoverage<T extends SelectableStory>(a: Cluster<T>, b: Cluster<T>): number {
-  const scoreGap = (b.lead.relevance_score ?? 0) - (a.lead.relevance_score ?? 0)
-  return scoreGap !== 0 ? scoreGap : b.coverage - a.coverage
+function detectedTime(row: SelectableStory): number {
+  return Date.parse(row.detected_at ?? '') || 0
 }
 
-/** Up to `limit` distinct stories, music first, each group ranked by score then coverage. */
+/** Public scores first, then higher score, wider coverage and newer; otherwise the order given. */
+function byNewsValue<T extends SelectableStory>(a: Cluster<T>, b: Cluster<T>): number {
+  return (
+    byAudience(a.lead, b.lead) ||
+    (b.lead.relevance_score ?? 0) - (a.lead.relevance_score ?? 0) ||
+    b.coverage - a.coverage ||
+    detectedTime(b.lead) - detectedTime(a.lead)
+  )
+}
+
+/** Up to `limit` distinct stories, music first, each group ranked by byNewsValue. */
 export function selectBriefingStories<T extends SelectableStory>(
   rows: T[],
   limit: number
 ): Array<Eligible<T>> {
-  const ranked = clusterStories(eligibleRows(rows)).sort(byScoreThenCoverage)
+  const ranked = clusterStories(eligibleRows(rows)).sort(byNewsValue)
   const music = ranked.filter((cluster) => industryFor(cluster.lead.metadata) === 'music')
   const other = ranked.filter((cluster) => industryFor(cluster.lead.metadata) !== 'music')
   return [...music, ...other].slice(0, limit).map((cluster) => cluster.lead)
