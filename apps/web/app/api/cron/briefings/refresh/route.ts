@@ -1,4 +1,11 @@
-/** Build and persist the daily public briefing from recent high-scoring Stories. */
+/**
+ * Build and persist the daily public briefing from recent high-scoring Stories.
+ *
+ * It runs twice each morning. The second run, with ?catchup=1, does nothing
+ * when the first one worked. If the first failed, or the writing model was down
+ * and the stories came out with no angles, it builds the briefing again before
+ * the email goes out at 07:20.
+ */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
@@ -7,6 +14,7 @@ import { generateAngles, generateLeadDraft, type StoryAngle } from '@/lib/briefi
 import { fetchArticleText } from '@/lib/briefings/article-text'
 import { withArticleBlurbs } from '@/lib/briefings/blurbs'
 import { requireCronAuth } from '@/lib/cron-auth'
+import { reportCronFailure } from '@/lib/cron-report'
 import { toJson } from '@/lib/database'
 import {
   briefingMinStories,
@@ -16,8 +24,13 @@ import {
   sourceFor,
 } from '@/lib/briefings/select'
 
+// A slow model can take a minute a call, and a story may need a second one.
+export const maxDuration = 300
+
 const QUALITY_FLOOR = 0.6
 const TOP_N = 5
+/** How far back a story counts as already covered. */
+const REPEAT_DAYS = 3
 /**
  * Stories are stored once per reader, so each article fills several rows.
  * A low limit would cut off by each reader's own score before
@@ -71,6 +84,41 @@ async function loadRecentStories(supabase: AdminSupabase): Promise<RawStory[]> {
     .limit(CANDIDATE_ROWS)
   if (error) throw error
   return publiclyScored((data ?? []) as RawStory[], QUALITY_FLOOR)
+}
+
+type SavedStory = { title?: string; angles?: unknown[] }
+
+async function savedStories(
+  supabase: AdminSupabase,
+  from: string,
+  to: string
+): Promise<SavedStory[]> {
+  const { data, error } = await supabase
+    .from('briefings')
+    .select('stories')
+    .gte('date', from)
+    .lte('date', to)
+  if (error) throw error
+  return (data ?? []).flatMap(
+    (row) => (Array.isArray(row.stories) ? row.stories : []) as SavedStory[]
+  )
+}
+
+/** Headlines from the last few briefings. Without them the worst case is a repeat. */
+async function recentTitles(supabase: AdminSupabase): Promise<string[]> {
+  try {
+    const stories = await savedStories(supabase, daysAgo(REPEAT_DAYS), daysAgo(1))
+    return stories.flatMap((story) => (story.title ? [story.title] : []))
+  } catch (error) {
+    console.warn('[briefings/refresh] could not read recent briefings, repeats are possible', error)
+    return []
+  }
+}
+
+/** Whether today's briefing is there with something written for it. */
+async function alreadyBuilt(supabase: AdminSupabase): Promise<boolean> {
+  const stories = await savedStories(supabase, daysAgo(0), daysAgo(0))
+  return stories.some((story) => (story.angles ?? []).length > 0)
 }
 
 function toBriefingStory(
@@ -168,8 +216,11 @@ export async function GET(req: NextRequest) {
   if (!supabase) return NextResponse.json({ error: 'missing supabase env' }, { status: 500 })
 
   try {
-    const rows = await loadRecentStories(supabase)
-    const picked = selectBriefingStories(rows, TOP_N)
+    if (req.nextUrl.searchParams.get('catchup') === '1' && (await alreadyBuilt(supabase))) {
+      return NextResponse.json({ skipped: true, reason: 'already built today' })
+    }
+    const [rows, covered] = await Promise.all([loadRecentStories(supabase), recentTitles(supabase)])
+    const picked = selectBriefingStories(rows, TOP_N, covered)
     if (picked.length < briefingMinStories(TOP_N)) {
       return NextResponse.json({
         skipped: true,
@@ -179,15 +230,20 @@ export async function GET(req: NextRequest) {
     }
 
     const top = await withArticleBlurbs(picked)
-    const today = new Date().toISOString().slice(0, 10)
+    const today = daysAgo(0)
     const stories = await draftBriefingStories(top, today)
     const { headline } = await saveBriefing(supabase, today, top, stories)
     return NextResponse.json({ ok: true, date: today, story_count: stories.length, headline })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Briefing refresh failed'
-    console.error('[briefings/refresh]', error)
+    await reportCronFailure('briefings/refresh', error)
     return NextResponse.json({ error: message }, { status: 500 })
   }
+}
+
+/** A UTC date as YYYY-MM-DD, `days` before today. */
+function daysAgo(days: number): string {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
 function formatDate(iso: string): string {

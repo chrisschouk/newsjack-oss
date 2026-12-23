@@ -28,6 +28,7 @@ import {
   buildLeadDraftPrompt,
   buildAnglesPrompt,
   enforceLeadDraft,
+  generateLeadDraft,
   repairAngleSet,
   cleanAngles,
   angleSetScore,
@@ -239,6 +240,24 @@ describe.skipIf(!hasKey)('briefing email enforcement', () => {
     const rate = samples.filter((s) => s.trippedRepair).length / samples.length
     console.log(`briefing lead repair rate ${(rate * 100).toFixed(0)}%`)
     expect(rate).toBeLessThanOrEqual(1)
+  })
+})
+
+/**
+ * Most Google News stories reach the briefing as a headline and nothing else,
+ * which is when a model is most tempted to fill the gap. generateLeadDraft
+ * drops a draft whose figures or quotations are in neither the story nor the
+ * article, so what needs measuring is how often a reader ends up with none.
+ */
+describe.skipIf(!hasKey)('lead drafts from a headline alone', () => {
+  it('still produces a usable draft for at least half of the stories', async () => {
+    const drafts: Array<string | undefined> = []
+    for (const { title, sourceUrl } of BRIEFING_STORIES) {
+      drafts.push(await generateLeadDraft({ title, summary: '', sourceUrl }))
+    }
+    const usable = drafts.filter(Boolean).length
+    console.log(`headline-only lead drafts kept: ${usable}/${drafts.length}`)
+    expect(usable).toBeGreaterThanOrEqual(drafts.length / 2)
   })
 })
 
