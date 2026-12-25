@@ -1,5 +1,5 @@
 /**
- * Whether a headline is about a death or a tragedy.
+ * Whether a headline is about a death, a tragedy or abuse.
  *
  * The briefing hands every story an angle and tells people to post about it
  * quickly. On 22 December 2026 that put a "contrarian angle" on Mike Love's
@@ -34,6 +34,8 @@ const DEATH_OR_TRAGEDY: readonly RegExp[] = [
   /\b(mass|fatal|deadly|school|festival|nightclub|concert) (shooting|stabbing|crash|crush|fire|attack)\b/i,
   /\b(terror(ist)? attack|crowd crush|by suicide|fatal overdose|manslaughter|murdered)\b/i,
   /\bshooting (suspect|victim|spree)\b/i,
+  // Abuse, told by or about the person it happened to.
+  /\b(child|sexual|domestic) abuse\b|\babused as a child\b|\bsexual(ly)? assault(s|ed)?\b|\braped?\b/i,
   /\bmurder (trial|charges?|case|conviction|suspect|investigation)\b/i,
 ]
 

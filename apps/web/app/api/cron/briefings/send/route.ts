@@ -27,7 +27,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
 import { Resend } from 'resend'
-import { getBriefingByDate } from '@/lib/briefings-server'
+import { loadBriefing } from '@/lib/briefings-server'
+import { reportCronFailure } from '@/lib/cron-report'
 import { requireCronAuth } from '@/lib/cron-auth'
 import {
   deliverBriefing,
@@ -178,12 +179,37 @@ async function deliverRecipients(
     const batch = recipients.slice(index, index + BATCH_SIZE)
     const outcomes = await Promise.all(
       batch.map((recipient) =>
-        deliverBriefing(briefing, recipient, FROM, (message) => resend.emails.send(message))
+        deliverBriefing(briefing, recipient, FROM, (message, idempotencyKey) =>
+          resend.emails.send(message, { idempotencyKey })
+        )
       )
     )
     outcomes.forEach((outcome) => recordOutcome(counts, outcome))
   }
   return counts
+}
+
+/** A refused email is a 500 and a report. It used to be a number in a 200 nobody read. */
+async function deliveryResponse(
+  date: string,
+  recipients: BriefingRecipient[],
+  counts: DeliveryCounts
+): Promise<NextResponse> {
+  const failed = counts.failed > 0
+  if (failed) {
+    const summary = `${counts.failed} of ${recipients.length} briefing emails failed`
+    await reportCronFailure('briefings/send', new Error(summary))
+  }
+  return NextResponse.json(
+    {
+      ok: !failed,
+      date,
+      recipients: recipients.length,
+      personalLeadDrafts: recipients.filter((recipient) => recipient.leadDraft).length,
+      ...counts,
+    },
+    { status: failed ? 500 : 200 }
+  )
 }
 
 export async function GET(req: NextRequest) {
@@ -201,9 +227,17 @@ export async function GET(req: NextRequest) {
   }
 
   const today = new Date().toISOString().slice(0, 10)
-  const briefing = await getBriefingByDate(today)
+  let briefing: Briefing | undefined
+  try {
+    briefing = await loadBriefing(today).catch(() => loadBriefing(today))
+  } catch (error) {
+    await reportCronFailure('briefings/send', error)
+    return NextResponse.json({ error: 'Could not read the briefing.' }, { status: 500 })
+  }
   if (!briefing) {
-    return NextResponse.json({ skipped: true, reason: `no briefing for ${today}` })
+    const reason = `no briefing for ${today}`
+    await reportCronFailure('briefings/send', new Error(`Nobody was emailed: ${reason}`))
+    return NextResponse.json({ skipped: true, reason })
   }
 
   const supabase = createClient<Database>(supabaseUrl, serviceKey, {
@@ -216,6 +250,7 @@ export async function GET(req: NextRequest) {
     const accounts = await loadRecipients(supabase)
     recipients = [...accounts, ...(await loadLeadRecipients(supabase, accounts))]
   } catch (error) {
+    await reportCronFailure('briefings/send', error)
     const message = error instanceof Error ? error.message : 'Could not load briefing recipients.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
@@ -228,12 +263,5 @@ export async function GET(req: NextRequest) {
     draft: generateLeadDraft,
   })
   const counts = await deliverRecipients(recipients, briefing, resend)
-
-  return NextResponse.json({
-    ok: true,
-    date: today,
-    recipients: recipients.length,
-    personalLeadDrafts: recipients.filter((recipient) => recipient.leadDraft).length,
-    ...counts,
-  })
+  return deliveryResponse(today, recipients, counts)
 }

@@ -14,6 +14,8 @@
  * carried it breaks ties between equal scores, then the newer story wins: the
  * model reuses a handful of scores, so most days several stories tie.
  *
+ * A story from the last few briefings comes after everything new.
+ *
  * The briefing is public, so one reader's settings must not steer it. Keyword
  * boosts are taken back off, and scores judged against a reader's own focus
  * only fill the places that unfocused scores leave empty.
@@ -133,15 +135,25 @@ function byNewsValue<T extends SelectableStory>(a: Cluster<T>, b: Cluster<T>): n
   )
 }
 
+/** The clusters no recent briefing has carried, then the ones it has. */
+function newsFirst<T>(clusters: Array<Cluster<T>>, recentTitles: string[]): Array<Cluster<T>> {
+  const recent = recentTitles.map(headlineStems)
+  const repeats = new Set(
+    clusters.filter((cluster) => recent.some((stems) => sameStory(cluster.stems, stems)))
+  )
+  return [...clusters.filter((cluster) => !repeats.has(cluster)), ...repeats]
+}
+
 /** Up to `limit` distinct stories, music first, each group ranked by byNewsValue. */
 export function selectBriefingStories<T extends SelectableStory>(
   rows: T[],
-  limit: number
+  limit: number,
+  recentTitles: string[] = []
 ): Array<Eligible<T>> {
   const ranked = clusterStories(eligibleRows(rows)).sort(byNewsValue)
   const music = ranked.filter((cluster) => industryFor(cluster.lead.metadata) === 'music')
   const other = ranked.filter((cluster) => industryFor(cluster.lead.metadata) !== 'music')
-  return [...music, ...other]
+  return [...newsFirst(music, recentTitles), ...newsFirst(other, recentTitles)]
     .slice(0, limit)
     .map((cluster) => ({ ...cluster.lead, summary: cluster.blurb }))
 }

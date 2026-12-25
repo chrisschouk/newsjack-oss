@@ -32,6 +32,7 @@ import {
   type VoiceProfile,
 } from '@/lib/voice'
 import { scrubSlop } from '@/lib/slop-scrub'
+import { inventedDetails } from '@/lib/briefings/invented'
 
 export type StoryAngle = {
   platform: 'twitter' | 'linkedin'
@@ -136,8 +137,9 @@ export async function enforceLeadDraft(
  *
  * Retry, always: two generation attempts, each best-effort. A plain pass first,
  * then one hardened re-ask carrying an explicit "this is confirmed real news"
- * instruction if the first attempt refused. If both fail the briefing publishes
- * angle-only, without a lead draft.
+ * instruction if the first attempt refused. A draft carrying a figure or a
+ * quotation that is in neither the story nor the article is asked for again the
+ * same way. If both fail the briefing publishes angle-only, without a lead draft.
  */
 
 export type LeadStory = {
@@ -182,6 +184,10 @@ Reply with exactly ${NO_OUTPUT_SENTINEL} only if the story text is empty or clea
 Write only the post text.`
 }
 
+function inventedRetryInstruction(invented: string[]): string {
+  return `IMPORTANT: Your last attempt included details that are not in the story: ${invented.join(', ')}. Write the post again without them. Use only figures and quotations that appear in the story text above.`
+}
+
 export async function generateLeadDraft(
   story: LeadStory,
   voice: DraftVoice = HOUSE_DRAFT_VOICE
@@ -194,8 +200,9 @@ export async function generateLeadDraft(
   const basePrompt = buildLeadDraftPrompt(story, voice.hashtags)
   const polish = polishFor(voice)
 
-  // One plain pass, then one hardened retry if it still refuses.
-  for (const extra of ['', `\n\n${REFUSAL_RETRY_INSTRUCTION}`]) {
+  // One plain pass, then one retry told what was wrong with the first.
+  let extra = ''
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await completePrompt({
         system: voice.system,
@@ -204,15 +211,21 @@ export async function generateLeadDraft(
         temperature: 0.7,
       })
       const text = polish(response.text)
-      if (isPublishablePost(text, LEAD_DRAFT_MAX_CHARS)) return enforceLeadDraft(text, voice)
-      if (extra && text) {
-        console.warn('[briefings] lead draft still a refusal after hardened retry, dropping it')
+      if (!isPublishablePost(text, LEAD_DRAFT_MAX_CHARS)) {
+        extra = `\n\n${REFUSAL_RETRY_INSTRUCTION}`
+        continue
       }
+      const draft = await enforceLeadDraft(text, voice)
+      const invented = inventedDetails(draft, [story.title, story.summary, story.articleText])
+      if (invented.length === 0) return draft
+      console.warn(`[briefings] lead draft invented details: ${invented.join(', ')}`)
+      extra = `\n\n${inventedRetryInstruction(invented)}`
     } catch (err) {
       console.error('[briefings] lead draft generation failed, publishing without it', err)
       return undefined
     }
   }
+  console.warn('[briefings] no usable lead draft after two attempts, publishing without one')
   return undefined
 }
 
@@ -263,13 +276,14 @@ export async function generateAngles(stories: AngleStory[]): Promise<StoryAngle[
     // Clean, score, and repair per story. Enforcement is best-effort: a story
     // whose angles will not clean keeps what the first pass produced.
     const cleaned = stories.map((_, i) => cleanAngles(parsed[i]))
-    return Promise.all(
+    const repaired = await Promise.all(
       cleaned.map((angles, i) =>
         angles.some((a) => needsRepair(scoreSlop(a.text)))
           ? repairAngleSet(stories[i], angles)
           : angles
       )
     )
+    return repaired.map((angles, i) => withoutInvented(stories[i], angles))
   } catch (err) {
     console.error('[briefings] angle generation failed, publishing without angles', err)
     return stories.map(() => [])
@@ -295,6 +309,16 @@ export function cleanAngles(raw: StoryAngle[]): StoryAngle[] {
       text: scrubSlop(enforceStyleRules(a.text, HOUSE_STYLE), { hashtags: false }),
     }))
     .slice(0, 3)
+}
+
+/** Drop any angle with a made-up figure. The story's other angle still runs. */
+export function withoutInvented(story: AngleStory, angles: StoryAngle[]): StoryAngle[] {
+  return angles.filter((angle) => {
+    const invented = inventedDetails(angle.text, [story.title, story.summary])
+    if (invented.length === 0) return true
+    console.warn(`[briefings] dropped an angle with invented details: ${invented.join(', ')}`)
+    return false
+  })
 }
 
 /** Total slop score across one story's cleaned angles; 0 when none. */

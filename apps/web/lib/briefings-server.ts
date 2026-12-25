@@ -77,15 +77,29 @@ export async function listAllBriefings(): Promise<Briefing[]> {
   return mergeWithSeed((data as DbBriefingRow[]).map(rowToBriefing))
 }
 
-export async function getBriefingByDate(date: string): Promise<Briefing | undefined> {
+/**
+ * One day's briefing, or undefined when there is none. Throws when the database
+ * cannot say, which the send cron must not mistake for "no briefing today".
+ */
+export async function loadBriefing(date: string): Promise<Briefing | undefined> {
   const supabase = getReadClient()
   if (supabase) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('briefings')
       .select('date,headline,intro,stories,story_count,min_relevance_score')
       .eq('date', date)
       .maybeSingle()
+    if (error) throw new Error(`Could not read the ${date} briefing: ${error.message}`)
     if (data) return rowToBriefing(data as DbBriefingRow)
   }
   return seedBriefings.find((b) => b.date === date)
+}
+
+export async function getBriefingByDate(date: string): Promise<Briefing | undefined> {
+  try {
+    return await loadBriefing(date)
+  } catch (error) {
+    console.warn('[briefings]', error)
+    return seedBriefings.find((b) => b.date === date)
+  }
 }
