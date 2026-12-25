@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  Zap,
   LayoutDashboard,
   Newspaper,
   FileText,
@@ -17,6 +16,7 @@ import {
   Chrome,
 } from 'lucide-react'
 import { CHROME_STORE_URL } from '@/lib/links'
+import { LogoMark } from '@/components/LogoMark'
 
 const primaryNavigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -72,7 +72,7 @@ export default function DashboardShell({ userEmail, userName, children }: Dashbo
     <>
       <div className="p-6 border-b border-white/10">
         <Link href="/" className="flex items-center gap-2">
-          <Zap className="w-8 h-8 text-red-500" />
+          <LogoMark className="w-8 h-8" />
           <span className="font-bold text-xl text-white">NewsJack</span>
         </Link>
       </div>
@@ -166,7 +166,7 @@ export default function DashboardShell({ userEmail, userName, children }: Dashbo
       {/* Mobile top bar */}
       <header className="lg:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4 h-14 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
         <Link href="/" className="flex items-center gap-2">
-          <Zap className="w-6 h-6 text-red-500" />
+          <LogoMark className="w-7 h-7" />
           <span className="font-bold text-lg text-white">NewsJack</span>
         </Link>
         <button

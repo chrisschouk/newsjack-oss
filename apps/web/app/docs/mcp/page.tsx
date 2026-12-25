@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { generateAllToolDocs } from '@/lib/mcp/documentation'
 import {
-  Zap,
   Terminal,
   Code2,
   BookOpen,
@@ -18,6 +17,7 @@ import McpDocsClient from './McpDocsClient'
 import { Footer } from '@/components/Footer'
 import { pageMetadata } from '@/lib/seo'
 import { MCP_TOOLS } from '@/lib/mcp/tools-registry'
+import { LogoMark } from '@/components/LogoMark'
 
 export const metadata: Metadata = pageMetadata({
   title: 'NewsJack MCP tool reference',
@@ -35,7 +35,7 @@ export default function McpDocsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2">
-              <Zap className="w-6 h-6 text-cyan-400" />
+              <LogoMark className="w-7 h-7" />
               <span className="font-bold text-lg tracking-tight text-slate-100">NewsJack</span>
             </Link>
             <div className="hidden md:flex items-center gap-1 text-xs text-slate-400">

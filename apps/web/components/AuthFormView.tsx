@@ -2,7 +2,8 @@
 
 import type { FormEvent, RefObject } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Check, Loader2, Mail, Zap } from 'lucide-react'
+import { ArrowLeft, Check, Loader2, Mail } from 'lucide-react'
+import { LogoMark } from '@/components/LogoMark'
 
 export type AuthMessage = { type: 'success' | 'error'; text: string } | null
 
@@ -58,7 +59,7 @@ function AuthHeader({
   return (
     <div className="text-center mb-8">
       <Link href="/" className="inline-flex items-center gap-2 mb-6">
-        <Zap className="w-8 h-8 text-brand-500" />
+        <LogoMark className="w-8 h-8" />
         <span className="font-bold text-xl text-slate-100">NewsJack</span>
       </Link>
       {step === 'email' ? (

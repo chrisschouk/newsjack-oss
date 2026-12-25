@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { OgMark } from '@/lib/og/mark'
 
 export const alt = 'NewsJack daily briefings: music industry news, scored'
 export const size = { width: 1200, height: 630 }
@@ -22,21 +23,7 @@ export default function BriefingsOGImage() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <div
-          style={{
-            width: '44px',
-            height: '44px',
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, #ef4444, #f43f5e)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '28px',
-            fontWeight: 800,
-          }}
-        >
-          ⚡
-        </div>
+        <OgMark />
         <span style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
           NewsJack briefings
         </span>

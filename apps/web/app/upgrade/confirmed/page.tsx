@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type Stripe from 'stripe'
-import { CheckCircle2, Clock, Zap } from 'lucide-react'
+import { CheckCircle2, Clock } from 'lucide-react'
 import { stripe } from '@/lib/stripe'
 import {
   confirmCheckout,
@@ -9,6 +9,7 @@ import {
   type CheckoutConfirmation,
 } from '@/lib/billing/checkout-confirmation'
 import { fulfilCheckoutFromPage, getSupabaseAdmin } from '@/lib/billing/checkout-fulfilment'
+import { LogoMark } from '@/components/LogoMark'
 
 export const dynamic = 'force-dynamic'
 
@@ -127,7 +128,7 @@ export default async function UpgradeConfirmedPage({
       <div className="w-full max-w-md">
         <div className="glass-card rounded-2xl p-6 text-center sm:p-8">
           <Link href="/" className="mb-6 inline-flex items-center gap-2">
-            <Zap className="h-7 w-7 text-brand-500" aria-hidden="true" />
+            <LogoMark className="w-8 h-8" />
             <span className="text-xl font-bold text-slate-100">NewsJack</span>
           </Link>
           {confirmation.kind === 'confirmed' ? (

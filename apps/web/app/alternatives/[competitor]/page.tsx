@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowRight, Zap, Check, X, ShieldAlert } from 'lucide-react'
+import { ArrowRight, Check, X, ShieldAlert } from 'lucide-react'
 import { NEWSJACK_COMPETITORS, getCompetitor } from '@/lib/alternatives-pseo'
 import { Footer } from '@/components/Footer'
 import {
@@ -12,6 +12,7 @@ import {
   formatUkDate,
   pageMetadata,
 } from '@/lib/seo'
+import { LogoMark } from '@/components/LogoMark'
 
 export const dynamicParams = false
 export const revalidate = 86400
@@ -81,9 +82,7 @@ export default async function CompetitorComparisonPage({
       <header className="border-b border-white/5">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-white" />
-            </div>
+            <LogoMark className="w-9 h-9" />
             <span className="font-bold text-xl text-white">NewsJack</span>
           </Link>
           <Link href="/signup" className="btn-gradient px-4 py-2 text-sm">

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Zap, Flame, Clock } from 'lucide-react'
+import { Flame, Clock } from 'lucide-react'
 import { getSharedRoast } from '@/lib/roast-share'
 import type { RoastResult } from '@/lib/roast'
 import { RoastShareActions } from '@/components/RoastShareActions'
+import { LogoMark } from '@/components/LogoMark'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,7 +62,7 @@ export default async function SharedRoastPage({
       <nav className="border-b border-white/10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
-            <Zap className="w-7 h-7 text-brand-500" />
+            <LogoMark className="w-8 h-8" />
             <span className="font-bold text-lg text-white">NewsJack</span>
           </Link>
           <Link

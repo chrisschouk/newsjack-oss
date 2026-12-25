@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Zap, Radio, Clock } from 'lucide-react'
+import { ArrowRight, Radio, Clock } from 'lucide-react'
 import { Footer } from '@/components/Footer'
+import { LogoMark } from '@/components/LogoMark'
 
 /**
  * Advertorial for cold paid traffic. Names the symptom, then sends the click to the
@@ -63,9 +64,7 @@ function TopNav() {
     <header className="border-b border-white/5">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-            <Zap className="w-5 h-5 text-white" />
-          </div>
+          <LogoMark className="w-9 h-9" />
           <span className="font-bold text-xl text-white">NewsJack</span>
         </Link>
       </div>

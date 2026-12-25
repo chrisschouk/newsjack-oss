@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
-import { Zap, ShieldCheck, CheckCircle2, Lock, ArrowRight, Loader2 } from 'lucide-react'
+import { ShieldCheck, CheckCircle2, Lock, ArrowRight, Loader2 } from 'lucide-react'
+import { LogoMark } from '@/components/LogoMark'
 
 const SCOPE_DESCRIPTIONS: Record<string, { title: string; desc: string }> = {
   'read:stories': {
@@ -138,7 +139,7 @@ function AuthorizationCard({
       <div className="max-w-md w-full bg-slate-900/80 border border-slate-800 backdrop-blur-xl rounded-2xl p-6 md:p-8 shadow-2xl">
         <div className="flex items-center justify-center gap-4 mb-6">
           <div className="w-12 h-12 rounded-xl bg-cyan-950 border border-cyan-500/30 flex items-center justify-center shadow-inner">
-            <Zap className="w-6 h-6 text-cyan-400" />
+            <LogoMark className="w-9 h-9" />
           </div>
           <div className="text-slate-600 font-bold">➔</div>
           <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shadow-inner">
