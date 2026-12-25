@@ -22,7 +22,10 @@ x-app-env: &app-env
   SOCIAL_TOKEN_KEY: ${SOCIAL_TOKEN_KEY}
   OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
   OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
-  OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-}
+  # The app reads an empty list as "no fallback", so a blank line in .env has to
+  # become the default here. Keep it equal to DEFAULT_FALLBACK_MODELS in
+  # apps/web/lib/ai.ts (docker-compose.test.ts checks).
+  OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-~z-ai/glm-flash-latest}
   RESEND_API_KEY: ${RESEND_API_KEY}
   EMAIL_FROM: ${EMAIL_FROM}
   CONTACT_EMAIL: ${OWNER_EMAIL}
