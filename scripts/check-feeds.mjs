@@ -53,24 +53,6 @@ const TRANSIENT = new Set([408, 425, 429, 500, 502, 503, 504])
  */
 const EDGE_BLOCKED = [
   {
-    url: 'https://venturebeat.com/feed/',
-    detail: 'HTTP 429 from the runner',
-    until: '2026-12-18',
-    note: '429 to every UA, incl. Safari, from two Hetzner IPs; served fine via a third-party fetcher on 18 Sep 2026',
-  },
-  {
-    url: 'https://www.marketingweek.com/feed/',
-    detail: 'HTTP 403 from the runner',
-    until: '2026-12-18',
-    note: '403 to every UA from two Hetzner IPs; fetched fine elsewhere on 18 Sep 2026 — ask them, do not spoof',
-  },
-  {
-    url: 'https://searchengineland.com/feed',
-    detail: 'HTTP 403 from the runner',
-    until: '2026-12-18',
-    note: '403 to every UA from two Hetzner IPs; fetched fine elsewhere on 18 Sep 2026',
-  },
-  {
     url: 'https://thequietus.com/feed',
     detail: 'HTTP 403 from this box',
     until: '2026-12-18',

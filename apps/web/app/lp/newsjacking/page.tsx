@@ -166,9 +166,9 @@ export default async function NewsjackingAdvertorial({
             </p>
             <p className="text-slate-300 leading-relaxed mb-4">
               The feeds are real ones, not a search box. Tech covers TechCrunch, The Verge, Ars
-              Technica and Hacker News. Marketing covers Marketing Week, Search Engine Journal and
-              Content Marketing Institute. Music and creators covers MBW, Hypebot and Bandcamp. You
-              can add your own RSS on top.
+              Technica and Hacker News. Marketing covers Digiday, Search Engine Journal and Content
+              Marketing Institute. Music and creators covers MBW, Billboard and Bandcamp. You can
+              add your own RSS on top.
             </p>
             <p className="text-slate-300 leading-relaxed">
               You still decide the tone and whether it goes out at all. The free plan gives you one

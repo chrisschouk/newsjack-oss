@@ -45,6 +45,10 @@ import type { IndustrySlug } from '@/lib/domain/industries'
 // industries and now reach music readers too. The probe ran from a home
 // connection, so watch the scan logs for publishers that refuse Vercel's IPs.
 //
+// Marketing Week, Search Engine Land (both 403) and VentureBeat (429) were
+// removed on 25 December 2026. They refused every scan from Vercel, and a home
+// connection too when tried on 23 December, so this is not only our egress.
+//
 // Three kinds of source live here, all of them plain RSS or Atom:
 //
 //   1. Trade press. What the industry reads. Necessary, but every competitor has
@@ -161,16 +165,13 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'Wired', url: 'https://www.wired.com/feed/rss' },
     { name: 'MIT Technology Review', url: 'https://www.technologyreview.com/feed/' },
     { name: 'Engadget', url: 'https://www.engadget.com/rss.xml' },
-    { name: 'VentureBeat', url: 'https://venturebeat.com/feed/' },
     { name: '404 Media', url: 'https://www.404media.co/rss/' },
   ],
   marketing: [
-    { name: 'Marketing Week', url: 'https://www.marketingweek.com/feed/' },
     { name: 'Social Media Today', url: 'https://www.socialmediatoday.com/feeds/news/' },
     { name: 'Content Marketing Institute', url: 'https://contentmarketinginstitute.com/rss.xml' },
     { name: 'Search Engine Journal', url: 'https://www.searchenginejournal.com/feed/' },
     { name: 'Marketing Dive', url: 'https://www.marketingdive.com/feeds/news/' },
-    { name: 'Search Engine Land', url: 'https://searchengineland.com/feed' },
     { name: 'Meta Newsroom', url: 'https://about.fb.com/news/feed/' },
     { name: 'Digiday', url: 'https://digiday.com/feed/' },
     { name: 'Buffer', url: 'https://buffer.com/resources/rss/' },
