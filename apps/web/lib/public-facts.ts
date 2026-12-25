@@ -12,8 +12,10 @@
 import { SOURCES } from '@/lib/engine/sources'
 import { INDUSTRY_SLUGS } from '@/lib/domain/industries'
 
-/** Every RSS/Atom feed the scanner reads, across all industries. */
-export const FEED_COUNT = Object.values(SOURCES).reduce((total, feeds) => total + feeds.length, 0)
+/** Every RSS/Atom feed the scanner reads. Some serve several industries, so count distinct URLs. */
+export const FEED_COUNT = new Set(
+  Object.values(SOURCES).flatMap((feeds) => feeds.map((feed) => feed.url))
+).size
 
 /** Feeds in the music table alone, the niche the content is written for. */
 export const MUSIC_FEED_COUNT = SOURCES.music.length

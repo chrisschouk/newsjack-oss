@@ -247,6 +247,37 @@ describe('HttpRssParser summaries', () => {
 
 // ── Interface contract: the seam exists ──
 
+describe('HttpRssParser escaping', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('decodes an escaped ampersand in an RSS link', async () => {
+    serveFeed(
+      '<rss><channel><item><title>A</title><link>https://e.com/a?x=1&#038;y=2</link></item></channel></rss>'
+    )
+    const [item] = await new HttpRssParser().parse('https://1.1.1.1/feed')
+    expect(item.link).toBe('https://e.com/a?x=1&y=2')
+  })
+
+  it('decodes an escaped ampersand in an Atom link', async () => {
+    serveFeed(
+      '<feed><entry><title>A</title><link href="https://e.com/a?x=1&amp;y=2"/></entry></feed>'
+    )
+    const [item] = await new HttpRssParser().parse('https://1.1.1.1/feed')
+    expect(item.link).toBe('https://e.com/a?x=1&y=2')
+  })
+
+  it('drops a CDATA marker that closes mid-description', async () => {
+    serveFeed(
+      '<rss><channel><item><title>Awards announced</title><link>https://e.com/a</link>' +
+        '<description><![CDATA[<img src="x.jpg">]]>Six winners were named in Iceland today.</description></item></channel></rss>'
+    )
+    const [item] = await new HttpRssParser().parse('https://1.1.1.1/feed')
+    expect(item.summary).toBe('Six winners were named in Iceland today.')
+  })
+})
+
 describe('RssParser interface', () => {
   it('two adapters exist, proving the seam is real', () => {
     // HttpRssParser lives in rss-parser.ts; FakeRssParser is in this test file.

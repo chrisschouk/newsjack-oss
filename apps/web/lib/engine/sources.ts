@@ -38,6 +38,13 @@ import type { IndustrySlug } from '@/lib/domain/industries'
 // is on our egress, not the feed, so it comes back if that changes. Recheck in
 // December 2026.
 //
+// Nineteen feeds were added on 23 December 2026, picked from 62 free candidates
+// fetched with the scanner's User-Agent: each returned a parseable feed, had
+// posted in the last week and sends a real summary, which Google News does not.
+// Billboard, Billboard Business and Variety Music were already read for other
+// industries and now reach music readers too. The probe ran from a home
+// connection, so watch the scan logs for publishers that refuse Vercel's IPs.
+//
 // Three kinds of source live here, all of them plain RSS or Atom:
 //
 //   1. Trade press. What the industry reads. Necessary, but every competitor has
@@ -78,6 +85,15 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'DJ Mag', url: 'https://djmag.com/rss.xml' },
     { name: 'Attack Magazine', url: 'https://www.attackmagazine.com/feed/' },
     { name: 'MusicRadar', url: 'https://www.musicradar.com/feeds/all' },
+    { name: 'Billboard', url: 'https://www.billboard.com/feed/' },
+    { name: 'Billboard Business', url: 'https://www.billboard.com/c/business/feed/' },
+    { name: 'Variety Music', url: 'https://variety.com/v/music/feed/' },
+    { name: 'Rolling Stone Music', url: 'https://www.rollingstone.com/music/feed/' },
+    { name: 'The Guardian Music', url: 'https://www.theguardian.com/music/rss' },
+    { name: 'The Line of Best Fit', url: 'https://www.thelineofbestfit.com/feed' },
+    { name: 'MusicTech', url: 'https://musictech.com/feed/' },
+    { name: 'TorrentFreak', url: 'https://torrentfreak.com/feed/' },
+    { name: 'The Trichordist', url: 'https://thetrichordist.com/feed/' },
 
     // Primary: the platforms themselves
     { name: 'Spotify Newsroom', url: 'https://newsroom.spotify.com/feed/' },
@@ -85,6 +101,16 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'Apple Newsroom', url: 'https://www.apple.com/newsroom/rss-feed.rss' },
     { name: 'YouTube Blog', url: 'https://blog.youtube/rss/' },
     { name: 'Bandcamp Daily', url: 'https://daily.bandcamp.com/feed' },
+    { name: 'Deezer Newsroom', url: 'https://newsroom-deezer.com/feed/' },
+
+    // Primary: the charts and streaming data other outlets quote
+    { name: 'Luminate', url: 'https://luminatedata.com/feed/' },
+    { name: 'Chartmetric', url: 'https://hmc.chartmetric.com/rss/' },
+
+    // Primary: trade bodies
+    { name: 'UK Music', url: 'https://www.ukmusic.org/feed/' },
+    { name: 'RIAA', url: 'https://www.riaa.com/feed/' },
+    { name: 'IMPALA', url: 'https://www.impalamusic.org/feed/' },
 
     // Primary: regulators, rulings, company distress
     { name: 'US Copyright Office', url: 'https://www.copyright.gov/rss/newsnet.xml' },
@@ -136,6 +162,7 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'MIT Technology Review', url: 'https://www.technologyreview.com/feed/' },
     { name: 'Engadget', url: 'https://www.engadget.com/rss.xml' },
     { name: 'VentureBeat', url: 'https://venturebeat.com/feed/' },
+    { name: '404 Media', url: 'https://www.404media.co/rss/' },
   ],
   marketing: [
     { name: 'Marketing Week', url: 'https://www.marketingweek.com/feed/' },
@@ -145,6 +172,8 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'Marketing Dive', url: 'https://www.marketingdive.com/feeds/news/' },
     { name: 'Search Engine Land', url: 'https://searchengineland.com/feed' },
     { name: 'Meta Newsroom', url: 'https://about.fb.com/news/feed/' },
+    { name: 'Digiday', url: 'https://digiday.com/feed/' },
+    { name: 'Buffer', url: 'https://buffer.com/resources/rss/' },
   ],
   'live-touring': [
     { name: 'IQ Magazine', url: 'https://www.iq-mag.net/feed/' },
@@ -153,6 +182,8 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'Pollstar', url: 'https://news.pollstar.com/feed/' },
     { name: 'Billboard Business', url: 'https://www.billboard.com/c/business/feed/' },
     { name: 'Variety Music', url: 'https://variety.com/v/music/feed/' },
+    { name: 'TicketNews', url: 'https://www.ticketnews.com/feed/' },
+    { name: 'Festival Insights', url: 'https://www.festivalinsights.com/feed/' },
     {
       name: 'Gazette (insolvency)',
       url: 'https://www.thegazette.co.uk/insolvency/notice/data.feed',
@@ -170,6 +201,7 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     },
     { name: 'Billboard Business', url: 'https://www.billboard.com/c/business/feed/' },
     { name: 'Hollywood Reporter Music', url: 'https://www.hollywoodreporter.com/c/music/feed/' },
+    { name: 'Film Music Reporter', url: 'https://filmmusicreporter.com/feed/' },
     { name: 'US Copyright Office', url: 'https://www.copyright.gov/rss/newsnet.xml' },
     {
       name: 'UK IPO',
@@ -187,6 +219,7 @@ export const SOURCES: Record<IndustrySlug, Source[]> = {
     { name: 'RAIN News', url: 'https://rainnews.com/feed/' },
     { name: 'Radio Ink', url: 'https://radioink.com/feed/' },
     { name: 'Sounds Profitable', url: 'https://www.soundsprofitable.com/feed/' },
+    { name: 'RadioToday', url: 'https://radiotoday.co.uk/feed/' },
     {
       name: 'Google News: podcast business',
       url: 'https://news.google.com/rss/search?q=%22podcast+advertising%22+OR+%22podcast+network%22+when:2d&hl=en-GB&gl=GB&ceid=GB:en',

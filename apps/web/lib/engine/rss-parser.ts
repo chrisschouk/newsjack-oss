@@ -8,7 +8,7 @@
  * changing scan.ts at all.
  */
 
-import { cleanSummary, stripHtml, usefulSummary } from '@/lib/summary'
+import { cleanSummary, decodeHTMLEntities, stripHtml, usefulSummary } from '@/lib/summary'
 import { resolvePublicFeedUrl } from '@/lib/engine/feed-url'
 import { publisherTitle } from '@/lib/engine/aggregator-title'
 
@@ -51,6 +51,16 @@ export function cleanTitle(raw: string): string {
   return stripHtml(raw.replace(/<!\[CDATA\[|\]\]>/g, ''))
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/** Links are escaped like any other XML text: Digiday sends `&#038;` between query parameters. */
+function cleanLink(raw: string): string {
+  return decodeHTMLEntities(withoutCdata(raw)).trim()
+}
+
+/** Without its CDATA markers. The Line of Best Fit closes one mid-description. */
+function withoutCdata(raw: string): string {
+  return raw.replace(/<!\[CDATA\[|\]\]>/g, '')
 }
 
 const MAX_REDIRECTS = 3
@@ -168,10 +178,10 @@ const RSS_SOURCE = /<source[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/source>/
 
 /** The description, or the opening of the article when the description says nothing new. */
 function rssSummary(content: string, title: string): string {
-  const description = usefulSummary(title, content.match(RSS_DESCRIPTION)?.[1] ?? '')
+  const description = usefulSummary(title, withoutCdata(content.match(RSS_DESCRIPTION)?.[1] ?? ''))
   if (description) return description
   const article = content.match(RSS_CONTENT)?.[1] ?? ''
-  return usefulSummary(title, article.replace(/<!\[CDATA\[|\]\]>/g, ''))
+  return usefulSummary(title, withoutCdata(article))
 }
 
 /** One RSS <item>, or null when it has no title or link, or is a social post. */
@@ -188,7 +198,7 @@ function rssItem(content: string): FeedItem | null {
   const pubDateMatch = content.match(RSS_PUB_DATE)
   return {
     title,
-    link: linkMatch[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim(),
+    link: cleanLink(linkMatch[1]),
     summary: rssSummary(content, title),
     pubDate: pubDateMatch ? cleanDate(pubDateMatch[1]) : new Date().toISOString(),
     ...(publisher ? { publisher } : {}),
@@ -268,7 +278,7 @@ export class HttpRssParser implements RssParser {
 
       out.push({
         title: cleanTitle(titleMatch[1]),
-        link: linkMatch[1],
+        link: cleanLink(linkMatch[1]),
         summary,
         pubDate: updatedMatch ? cleanDate(updatedMatch[1]) : new Date().toISOString(),
       })

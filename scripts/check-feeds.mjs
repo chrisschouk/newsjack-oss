@@ -25,7 +25,9 @@ import { dirname, join } from 'node:path'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCES_FILE = join(ROOT, 'apps/web/lib/engine/sources.ts')
 
-const USER_AGENT = 'Mozilla/5.0 (compatible; NewsJackBot/1.0; +https://newsjack.cc)'
+// The scanner's own User-Agent (lib/engine/rss-parser.ts), so this reports what
+// the scan sees. UK Music answers the scanner and drops the string used before.
+const USER_AGENT = 'NewsJackBot/1.0 (+https://newsjack.cc)'
 const TIMEOUT_MS = 15_000
 const CONCURRENCY = 8
 const RETRIES = 3
