@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
+import { LogoMark } from '@/components/LogoMark'
 
 export default function ExtensionAuthPage() {
   const [status, setStatus] = useState<'loading' | 'authenticated' | 'unauthenticated' | 'sent'>(
@@ -94,7 +94,7 @@ export default function ExtensionAuthPage() {
           <div className="glass-card rounded-2xl p-8">
             <div className="text-center mb-8">
               <Link href="/" className="inline-flex items-center gap-2 mb-6">
-                <Zap className="w-8 h-8 text-brand-500" />
+                <LogoMark className="w-8 h-8" />
                 <span className="font-bold text-xl text-slate-100">NewsJack</span>
               </Link>
               <h1 className="text-2xl font-bold text-slate-100">Extension Login</h1>

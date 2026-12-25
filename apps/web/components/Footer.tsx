@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
 import { SKILLS_PACK_URL } from '@/lib/links'
+import { LogoMark } from '@/components/LogoMark'
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -12,9 +12,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-              <Zap className="w-4 h-4 text-white" />
-            </div>
+            <LogoMark className="w-7 h-7" />
             <span className="font-bold text-lg text-white">NewsJack</span>
           </div>
 

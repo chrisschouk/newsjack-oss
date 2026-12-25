@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
 import { Footer } from '@/components/Footer'
 import { AmbientGlow } from '@/components/AmbientGlow'
 import { pageMetadata } from '@/lib/seo'
+import { LogoMark } from '@/components/LogoMark'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy policy',
@@ -22,9 +22,7 @@ export default function PrivacyPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
+              <LogoMark className="w-9 h-9" />
               <span className="font-bold text-xl text-white">NewsJack</span>
             </Link>
             <div className="flex items-center gap-4">

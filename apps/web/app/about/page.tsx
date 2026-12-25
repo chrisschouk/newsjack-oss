@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Zap } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Footer } from '@/components/Footer'
 import { CHROME_STORE_URL, SKILLS_PACK_URL } from '@/lib/links'
 import {
@@ -11,6 +11,7 @@ import {
   SCAN_INTERVAL_MINUTES,
 } from '@/lib/public-facts'
 import { ORG_ID, SITE, founder, pageMetadata } from '@/lib/seo'
+import { LogoMark } from '@/components/LogoMark'
 
 export const metadata: Metadata = pageMetadata({
   title: 'About NewsJack: who builds it and why',
@@ -41,9 +42,7 @@ export default function AboutPage() {
       <header className="border-b border-white/5">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-white" />
-            </div>
+            <LogoMark className="w-9 h-9" />
             <span className="font-bold text-xl text-white">NewsJack</span>
           </Link>
           <Link href="/signup" className="btn-gradient px-4 py-2 text-sm">

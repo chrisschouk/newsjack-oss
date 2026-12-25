@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
-  Zap,
   Terminal,
   Bot,
   Sparkles,
@@ -19,6 +18,7 @@ import { MCP_TOOLS } from '@/lib/mcp/tools-registry'
 import { SKILLS_PACK_URL } from '@/lib/links'
 import { FEED_COUNT, SCAN_INTERVAL_MINUTES } from '@/lib/public-facts'
 import { pageMetadata } from '@/lib/seo'
+import { LogoMark } from '@/components/LogoMark'
 
 export const metadata: Metadata = pageMetadata({
   title: 'NewsJack MCP server: music industry news for AI agents',
@@ -34,7 +34,7 @@ export default function McpLandingPage() {
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <Zap className="w-6 h-6 text-cyan-400" />
+            <LogoMark className="w-7 h-7" />
             <span className="font-bold text-lg tracking-tight text-slate-100">NewsJack</span>
             <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-950 border border-cyan-500/30 text-cyan-300">
               MCP
@@ -232,7 +232,7 @@ export default function McpLandingPage() {
       <footer className="border-t border-slate-800/80 bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-cyan-400" />
+            <LogoMark className="w-5 h-5" />
             <span className="font-semibold text-slate-200">NewsJack by Total Audio Promo</span>
             <span>&bull; UK &copy; 2026</span>
           </div>

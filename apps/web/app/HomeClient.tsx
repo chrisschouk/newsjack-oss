@@ -35,6 +35,7 @@ import {
   Sparkles,
   ShieldCheck,
 } from 'lucide-react'
+import { LogoMark } from '@/components/LogoMark'
 
 // Mockup components for How It Works section
 function StepMockup({ type }: { type: string }) {
@@ -288,9 +289,7 @@ export default function HomeClient({ stats, latestBriefing, annualAvailable, fac
       <MarketingNav
         logo={
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-red-500 fill-current" />
-            </div>
+            <LogoMark className="w-9 h-9" />
             <span className="font-extrabold text-xl text-white font-heading tracking-tight">
               NewsJack
             </span>

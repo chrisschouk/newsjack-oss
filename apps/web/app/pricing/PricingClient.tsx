@@ -11,7 +11,8 @@ import { AnswerEngineBand, type BandFacts } from '@/components/site/AnswerEngine
 import { MarketingNav, FAQAccordion, AnimatedSection } from '@totalaudiopromo/ui'
 import { Footer } from '@/components/Footer'
 import { AmbientGlow } from '@/components/AmbientGlow'
-import { Zap, Check, ArrowRight, ShieldAlert, HelpCircle } from 'lucide-react'
+import { Check, ArrowRight, ShieldAlert, HelpCircle } from 'lucide-react'
+import { LogoMark } from '@/components/LogoMark'
 
 const faqs = [
   {
@@ -127,9 +128,7 @@ export default function PricingClient({
       <MarketingNav
         logo={
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-white" />
-            </div>
+            <LogoMark className="w-9 h-9" />
             <span className="font-bold text-xl text-white">NewsJack</span>
           </Link>
         }

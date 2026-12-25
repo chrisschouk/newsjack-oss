@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Flame, Linkedin, Loader2, Lock, Twitter, Zap } from 'lucide-react'
+import { Flame, Linkedin, Loader2, Lock, Twitter } from 'lucide-react'
 import type { RoastResult } from '@/lib/roast'
 import { track } from '@/lib/analytics'
 import { fireMetaEvent } from '@/lib/meta-pixel'
@@ -11,6 +11,7 @@ import { useRoastWebMCPTool } from './webmcp-tool'
 import { RoastNextSteps } from '@/components/site/RoastNextSteps'
 import { useAnswerEngineArrival } from '@/components/site/useAnswerEngineArrival'
 import type { AnswerEngineId } from '@/lib/answer-engine'
+import { LogoMark } from '@/components/LogoMark'
 
 export type Platform = 'twitter' | 'linkedin'
 const POST_MAX_LENGTH = 3000
@@ -294,7 +295,7 @@ function PublicNav() {
     <nav className="border-b border-white/10">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
         <Link href="/" className="flex items-center gap-2">
-          <Zap className="w-7 h-7 text-brand-500" />
+          <LogoMark className="w-8 h-8" />
           <span className="font-bold text-lg text-white">NewsJack</span>
         </Link>
         <Link
