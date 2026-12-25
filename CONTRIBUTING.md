@@ -49,6 +49,8 @@ pnpm dev                # starts all apps via Turbo
 3. Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` -- all must pass
 4. Open a PR with a clear description of what changed and why
 
+GitHub runs the same checks on every pull request, then builds the Docker setup from scratch and runs `self-host/smoke-test.sh` against it.
+
 Keep PRs focused. One feature or fix per PR.
 
 ## Questions?
