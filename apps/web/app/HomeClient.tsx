@@ -608,7 +608,7 @@ export default function HomeClient({ stats, latestBriefing, annualAvailable, fac
                 Built by people who pitch music for a living
               </h2>
               <p className="text-slate-300 leading-relaxed mb-4">
-                NewsJack came out of Total Audio Promo, our music PR company. Every morning we were
+                NewsJack came out of Total Audio Promo, our music PR business. Every morning we were
                 scanning the trade press for stories our artists could react to, then racing to
                 draft posts before the moment passed. So we built the tool we wanted: it watches the
                 music news for you, scores what&rsquo;s worth jumping on, and drafts the post in

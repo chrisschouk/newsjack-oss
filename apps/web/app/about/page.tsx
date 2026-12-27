@@ -16,7 +16,7 @@ import { LogoMark } from '@/components/LogoMark'
 export const metadata: Metadata = pageMetadata({
   title: 'About NewsJack: who builds it and why',
   description:
-    'NewsJack is a newsjacking tool for music PR, built by Chris Schofield at Total Audio Promo, a UK music PR company. What it does, who makes it and how to reach us.',
+    'NewsJack is a newsjacking tool for music PR, built by Chris Schofield at Total Audio Promo, a UK music PR business. What it does, who makes it and how to reach us.',
   path: '/about',
 })
 
@@ -81,7 +81,7 @@ export default function AboutPage() {
             <a href="https://totalaudiopromo.com" className={LINK}>
               Total Audio Promo
             </a>
-            , a UK music PR company. Every morning we were scanning the trade press for stories our
+            , a UK music PR business. Every morning we were scanning the trade press for stories our
             artists could react to, then racing to draft posts before the moment passed. NewsJack is
             the tool we built for that job, and we use it every day for our own clients.
           </p>
